@@ -1,0 +1,9 @@
+.lfm .lfm-migration-table { min-width: 1050px; }
+.lfm .lfm-migration-selection { display:flex; flex-wrap:wrap; align-items:center; gap:10px; padding:16px 22px; }
+.lfm .lfm-migration-detail { display:flex; flex-direction:column; gap:16px; padding:16px; border:1px solid var(--lfm-border); background:var(--lfm-page); border-radius:12px; color:var(--lfm-text); }
+.lfm .lfm-migration-detail .lfm-form-field { max-width:900px; }
+.lfm .lfm-migration-sources { display:grid; gap:12px; grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr)); }
+.lfm .lfm-migration-source { min-width:0; padding:14px; border:1px solid var(--lfm-border); border-radius:10px; background:var(--lfm-surface); overflow-wrap:anywhere; }
+.lfm .lfm-migration-source summary { cursor:pointer; color:var(--lfm-primary); font-size:13px; }
+.lfm .lfm-migration-detail textarea { min-height:120px; white-space:pre-wrap; }
+@media(max-width:650px){.lfm .lfm-migration-selection{padding:12px}.lfm .lfm-migration-detail{padding:12px}}

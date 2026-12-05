@@ -1,0 +1,6 @@
+.lfm .lfm-rollover-years,.lfm .lfm-rollover-metrics {display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:12px;}
+.lfm .lfm-rollover-years>div,.lfm .lfm-rollover-metrics>div {display:flex;flex-direction:column;gap:7px;padding:14px;border:1px solid var(--lfm-border);border-radius:10px;background:var(--lfm-surface);color:var(--lfm-text);}
+.lfm .lfm-rollover-years span,.lfm .lfm-rollover-metrics span {font-size:13px;display:flex;align-items:center;gap:5px;}
+.lfm .lfm-rollover-metrics strong {font-size:24px;color:var(--lfm-primary);}
+.lfm .lfm-rollover-report .lfm-staff-table {min-width:900px;}
+.lfm .lfm-year-state {display:flex;align-items:center;gap:8px;margin-top:14px;}

@@ -1,0 +1,600 @@
+/* ==================================================
+   BULK COURSE UPLOAD
+   University Dashboard compatible styling
+================================================== */
+
+.lfm .lfm-bulk-page {
+    width: 100%;
+    min-width: 0;
+    max-width: 1480px;
+    margin: 0 auto;
+}
+
+
+/* ==================================================
+   UPLOAD INSTRUCTIONS
+================================================== */
+
+.lfm .lfm-bulk-instructions {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin: 0 0 24px;
+    padding-left: 22px;
+    color: var(--lfm-text);
+    font-size: 13px;
+    line-height: 1.7;
+}
+
+.lfm .lfm-bulk-instructions code {
+    padding: 3px 6px;
+    border: 1px solid var(--lfm-border);
+    border-radius: 5px;
+    background: var(--lfm-soft);
+    color: var(--lfm-primary);
+    font-size: 12px;
+}
+
+
+/* ==================================================
+   DOWNLOAD BUTTONS
+================================================== */
+
+.lfm .lfm-bulk-download-actions,
+.lfm .lfm-report-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.lfm .lfm-bulk-download-actions button,
+.lfm .lfm-report-actions button {
+    min-height: 42px;
+    padding: 10px 15px;
+    border: 1px solid var(--lfm-border);
+    border-radius: 9px;
+    background: var(--lfm-surface);
+    color: var(--lfm-primary);
+    font-size: 13px;
+    font-weight: 650;
+}
+
+.lfm .lfm-bulk-download-actions button:hover:not(:disabled),
+.lfm .lfm-report-actions button:hover:not(:disabled) {
+    background: var(--lfm-soft);
+    border-color: var(--lfm-primary);
+    color: var(--lfm-primary);
+}
+
+
+/* ==================================================
+   FILE UPLOAD GRID
+================================================== */
+
+.lfm .lfm-bulk-upload-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 22px;
+}
+
+
+/* ==================================================
+   FILE UPLOAD CARD
+================================================== */
+
+.lfm .lfm-bulk-file {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-width: 0;
+    min-height: 285px;
+    gap: 15px;
+    padding: 28px 20px;
+    border: 1px dashed var(--lfm-border);
+    border-radius: 14px;
+    background: var(--lfm-page);
+    text-align: center;
+    transition:
+        background 160ms ease,
+        border-color 160ms ease;
+}
+
+.lfm .lfm-bulk-file:hover,
+.lfm .lfm-bulk-file:focus-within,
+.lfm .lfm-bulk-dragging {
+    border-color: var(--lfm-primary);
+    background: var(--lfm-soft);
+}
+
+
+/* ==================================================
+   FILE ICON
+================================================== */
+
+.lfm .lfm-bulk-file-icon {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 68px;
+    height: 68px;
+    border-radius: 16px;
+    background: var(--lfm-soft);
+    color: var(--lfm-primary);
+}
+
+.lfm .lfm-bulk-file h3 {
+    margin: 0;
+    color: var(--lfm-text);
+    font-size: 17px;
+    font-weight: 700;
+}
+
+.lfm .lfm-bulk-file p {
+    margin: 0;
+    color: var(--lfm-muted);
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.lfm .lfm-bulk-file > small {
+    font-size: 11px;
+}
+
+.lfm .lfm-bulk-file > button {
+    min-height: 40px;
+    padding: 9px 15px;
+    border: 1px solid var(--lfm-border);
+    border-radius: 8px;
+    background: var(--lfm-surface);
+    color: var(--lfm-primary);
+    font-size: 13px;
+    font-weight: 650;
+}
+
+.lfm .lfm-bulk-file > button:hover:not(:disabled) {
+    border-color: var(--lfm-primary);
+    background: var(--lfm-soft);
+}
+
+.lfm .lfm-bulk-file-hint {
+    font-size: 12px;
+    color: var(--lfm-muted);
+}
+
+
+/* ==================================================
+   SELECTED FILE
+================================================== */
+
+.lfm .lfm-selected-file {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    min-width: 0;
+    max-width: 350px;
+    gap: 12px;
+    padding: 13px;
+    border: 1px solid var(--lfm-border);
+    border-radius: 10px;
+    background: var(--lfm-surface);
+    text-align: left;
+}
+
+.lfm .lfm-selected-file > svg {
+    flex-shrink: 0;
+    color: var(--lfm-primary);
+}
+
+.lfm .lfm-selected-file-info {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.lfm .lfm-selected-file-info strong {
+    color: var(--lfm-text);
+    font-size: 12px;
+    font-weight: 650;
+    overflow-wrap: anywhere;
+}
+
+.lfm .lfm-selected-file-info span {
+    color: var(--lfm-muted);
+    font-size: 11px;
+}
+
+.lfm .lfm-selected-file > button {
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    flex-shrink: 0;
+    padding: 0;
+    border: 1px solid var(--lfm-border);
+    border-radius: 7px;
+    background: var(--lfm-surface);
+    color: var(--lfm-muted);
+}
+
+.lfm .lfm-selected-file > button:hover:not(:disabled) {
+    background: var(--lfm-soft);
+    color: var(--lfm-text);
+}
+
+
+/* ==================================================
+   SUMMARY CARDS
+================================================== */
+
+.lfm .lfm-bulk-summary-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 15px;
+    margin-bottom: 24px;
+}
+
+.lfm .lfm-bulk-summary-card {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 20px;
+    min-width: 0;
+    border: 1px solid var(--lfm-border);
+    border-radius: 12px;
+    background: var(--lfm-page);
+}
+
+.lfm .lfm-bulk-summary-card > span {
+    color: var(--lfm-muted);
+    font-size: 12px;
+    font-weight: 650;
+}
+
+.lfm .lfm-bulk-summary-card > strong {
+    font-size: 30px;
+    font-weight: 750;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.2;
+}
+
+
+/* ==================================================
+   COURSE AND IMAGE MATCHING PANEL
+================================================== */
+
+.lfm .lfm-image-matching-panel {
+    width: 100%;
+    min-width: 0;
+    padding: 24px;
+    margin-bottom: 24px;
+    border: 1px solid var(--lfm-border);
+    border-radius: var(--lfm-radius);
+    background: var(--lfm-surface);
+}
+
+.lfm .lfm-image-matching-panel
+.lfm-academic-heading {
+    margin-bottom: 22px;
+}
+
+.lfm .lfm-image-matching-panel
+.lfm-bulk-summary-grid {
+    margin-bottom: 24px;
+}
+
+.lfm .lfm-image-matching-panel .alert {
+    margin-bottom: 16px;
+    border-radius: 10px;
+}
+
+.lfm .lfm-matching-detail {
+    flex: 1;
+    min-width: 0;
+}
+
+.lfm .lfm-matching-detail > strong {
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.lfm .lfm-matching-detail p {
+    margin: 8px 0;
+    font-size: 13px;
+    line-height: 1.7;
+}
+
+.lfm .lfm-matching-detail small {
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+
+/* ==================================================
+   MISSING AND UNUSED IMAGE LISTS
+================================================== */
+
+.lfm .lfm-matching-file-list {
+    max-height: 250px;
+    overflow-y: auto;
+    margin: 12px 0;
+    padding-left: 22px;
+    font-size: 13px;
+    line-height: 1.9;
+    overflow-wrap: anywhere;
+}
+
+.lfm .lfm-matching-file-list li {
+    padding: 3px 0;
+}
+
+.lfm .lfm-matching-file-list li > strong {
+    font-size: 13px;
+    font-weight: 650;
+}
+
+.lfm .lfm-matching-file-list li > div {
+    font-size: 12px;
+    line-height: 1.7;
+}
+
+.lfm .lfm-image-matching-note {
+    padding: 13px 15px;
+    margin-top: 16px;
+    border: 1px solid var(--lfm-border);
+    border-radius: 9px;
+    background: var(--lfm-page);
+    color: var(--lfm-muted);
+    font-size: 12px;
+    line-height: 1.7;
+}
+
+.lfm .lfm-image-matching-note small {
+    font-size: inherit;
+}
+
+
+/* ==================================================
+   RESULTS TABLE TOOLBAR
+================================================== */
+
+.lfm .lfm-bulk-table-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 14px;
+    margin: 18px 0;
+}
+
+.lfm .lfm-bulk-status-filter {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.lfm .lfm-bulk-status-filter label {
+    color: var(--lfm-muted);
+    font-size: 12px;
+    font-weight: 650;
+    white-space: nowrap;
+}
+
+.lfm .lfm-bulk-status-filter select {
+    min-width: 150px;
+    min-height: 38px;
+    border: 1px solid var(--lfm-border);
+    border-radius: 8px;
+    background-color: var(--lfm-surface);
+    color: var(--lfm-text);
+    font-size: 13px;
+}
+
+
+/* ==================================================
+   VALIDATION AND IMPORT TABLE
+================================================== */
+
+.lfm .lfm-bulk-table-wrapper {
+    width: 100%;
+    min-width: 0;
+    border: 1px solid var(--lfm-border);
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+.lfm .lfm-bulk-table {
+    width: 100%;
+    min-width: 1000px;
+}
+
+.lfm .lfm-bulk-table th,
+.lfm .lfm-bulk-table td {
+    vertical-align: middle;
+}
+
+.lfm .lfm-bulk-table td:nth-child(2) {
+    min-width: 150px;
+    max-width: 250px;
+    overflow-wrap: anywhere;
+}
+
+.lfm .lfm-bulk-table td:nth-child(5) {
+    text-align: center;
+}
+
+
+/* ==================================================
+   CATEGORY DETAILS
+================================================== */
+
+.lfm .lfm-bulk-category {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    min-width: 140px;
+    max-width: 260px;
+    overflow-wrap: anywhere;
+}
+
+.lfm .lfm-bulk-category strong {
+    color: var(--lfm-text);
+    font-size: 12px;
+    font-weight: 650;
+}
+
+.lfm .lfm-bulk-category small {
+    color: var(--lfm-muted);
+    font-size: 11px;
+    line-height: 1.6;
+}
+
+
+/* ==================================================
+   IMAGE STATUS
+================================================== */
+
+.lfm .lfm-bulk-image-info {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 130px;
+    max-width: 220px;
+}
+
+.lfm .lfm-bulk-image-info > span {
+    font-size: 12px;
+    overflow-wrap: anywhere;
+}
+
+.lfm .lfm-bulk-image-info > small {
+    font-size: 11px;
+    font-weight: 650;
+}
+
+
+/* ==================================================
+   IMPORT STATUS
+================================================== */
+
+.lfm .lfm-import-status {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 75px;
+    padding: 5px 10px;
+    border: 1px solid currentColor;
+    border-radius: 7px;
+    font-size: 11px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.lfm .lfm-bulk-message {
+    min-width: 180px;
+    max-width: 300px;
+    color: var(--lfm-text);
+    font-size: 12px;
+    line-height: 1.7;
+    overflow-wrap: anywhere;
+}
+
+
+/* ==================================================
+   GENERAL WARNINGS
+================================================== */
+
+.lfm .lfm-bulk-warning-list {
+    max-height: 250px;
+    overflow-y: auto;
+    margin: 12px 0 0;
+    padding-left: 22px;
+    font-size: 12px;
+    line-height: 1.8;
+    overflow-wrap: anywhere;
+}
+
+.lfm .lfm-bulk-page details > summary {
+    font-size: 13px;
+    font-weight: 650;
+    cursor: pointer;
+}
+
+.lfm .lfm-bulk-page .alert {
+    border-radius: 10px;
+}
+
+
+/* ==================================================
+   RESPONSIVE DESIGN
+================================================== */
+
+@media (max-width: 1000px) {
+
+    .lfm .lfm-bulk-summary-grid {
+        grid-template-columns:
+            repeat(2, minmax(0, 1fr));
+    }
+
+}
+
+@media (max-width: 650px) {
+
+    .lfm .lfm-bulk-upload-grid {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 15px;
+    }
+
+    .lfm .lfm-bulk-file {
+        min-height: 250px;
+        padding: 20px 16px;
+    }
+
+    .lfm .lfm-bulk-download-actions,
+    .lfm .lfm-report-actions {
+        flex-direction: column;
+        align-items: stretch;
+        width: 100%;
+    }
+
+    .lfm .lfm-bulk-summary-grid {
+        gap: 10px;
+    }
+
+    .lfm .lfm-bulk-summary-card {
+        padding: 15px;
+    }
+
+    .lfm .lfm-bulk-summary-card > strong {
+        font-size: 25px;
+    }
+
+    .lfm .lfm-image-matching-panel {
+        padding: 15px;
+    }
+
+    .lfm .lfm-bulk-table-toolbar {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .lfm .lfm-bulk-status-filter {
+        width: 100%;
+    }
+
+    .lfm .lfm-bulk-status-filter select {
+        flex: 1;
+    }
+
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .lfm .lfm-bulk-file {
+        transition: none;
+    }
+
+}

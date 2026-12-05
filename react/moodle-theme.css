@@ -1,0 +1,169 @@
+/* ==================================================
+   LEARNINGPLEX MOODLE THEME INTEGRATION
+
+   Applied only in the production LearningPlex environment.
+================================================== */
+
+.lfm[data-moodle="true"] {
+
+    --lfm-primary:
+        var(
+            --lfm-native-primary,
+            var(--bs-primary, var(--primary, LinkText))
+        );
+
+    --lfm-text:
+        var(
+            --bs-body-color,
+            var(--lfm-native-text, CanvasText)
+        );
+
+    --lfm-muted:
+        var(
+            --bs-secondary-color,
+            var(--lfm-native-muted, var(--lfm-text))
+        );
+
+    --lfm-border:
+        var(
+            --bs-border-color,
+            var(
+                --lfm-native-border,
+                color-mix(
+                    in srgb,
+                    var(--lfm-text) 16%,
+                    transparent
+                )
+            )
+        );
+
+    --lfm-surface:
+        var(
+            --lfm-native-surface,
+            var(--bs-body-bg, Canvas)
+        );
+
+    --lfm-page:
+        var(
+            --bs-body-bg,
+            var(--lfm-native-page, var(--lfm-surface))
+        );
+
+    --lfm-soft:
+        color-mix(
+            in srgb,
+            var(--lfm-surface) 93%,
+            var(--lfm-primary)
+        );
+
+    --lfm-shadow:
+        0 5px 22px rgb(0 0 0 / 5%);
+
+    --lfm-hover-shadow:
+        0 14px 32px rgb(0 0 0 / 10%);
+
+    width: 100%;
+
+    font-family: inherit;
+
+    color: var(--lfm-text);
+}
+
+
+/* Use the LMS page background instead of the
+   standalone preview background. */
+
+.lfm[data-moodle="true"] .lfm-app {
+
+    background: var(--lfm-page);
+
+    font-family: inherit;
+}
+
+
+/* Inherit LearningPlex's font for all form elements. */
+
+.lfm[data-moodle="true"] input,
+.lfm[data-moodle="true"] textarea,
+.lfm[data-moodle="true"] select,
+.lfm[data-moodle="true"] button {
+
+    font-family: inherit;
+}
+
+
+/* Apply LMS colours to custom panels and icons. */
+
+.lfm[data-moodle="true"] .lfm-academic-icon,
+.lfm[data-moodle="true"] .lfm-card-icon,
+.lfm[data-moodle="true"] .lfm-bulk-file-icon {
+
+    background: var(--lfm-soft);
+
+    color: var(--lfm-primary);
+}
+
+
+.lfm[data-moodle="true"] .lfm-card,
+.lfm[data-moodle="true"] .lfm-profile-panel,
+.lfm[data-moodle="true"] .lfm-academic-panel,
+.lfm[data-moodle="true"] .lfm-assignment-panel {
+
+    color: var(--lfm-text);
+
+    background: var(--lfm-surface);
+
+    border-color: var(--lfm-border);
+}
+
+
+/* Preserve custom table layout using the LMS palette. */
+
+.lfm[data-moodle="true"] .lfm-staff-table {
+
+    --bs-table-color: var(--lfm-text);
+
+    --bs-table-bg: var(--lfm-surface);
+
+    --bs-table-border-color: var(--lfm-border);
+
+    --bs-table-hover-bg: var(--lfm-soft);
+
+    --bs-table-hover-color: var(--lfm-text);
+}
+
+
+.lfm[data-moodle="true"] .lfm-staff-table thead th {
+
+    color: var(--lfm-text);
+
+    background: var(--lfm-soft);
+
+    border-color: var(--lfm-border);
+}
+
+
+/* Native LearningPlex .btn-primary styling remains intact.
+
+   Do not force the local preview blue colour onto
+   primary buttons in the production application.
+*/
+
+
+.lfm[data-moodle="true"] .lfm-overview-input,
+.lfm[data-moodle="true"] .lfm-academic-field select,
+.lfm[data-moodle="true"] .lfm-form-field > input,
+.lfm[data-moodle="true"] .lfm-form-field > select {
+
+    color: var(--lfm-text);
+
+    background-color: var(--lfm-surface);
+
+    border-color: var(--lfm-border);
+}
+
+
+.lfm[data-moodle="true"] a.lfm-dashboard-card {
+
+    color: var(--lfm-text);
+}

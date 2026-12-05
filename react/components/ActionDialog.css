@@ -1,0 +1,62 @@
+/* Native modal stays in the LearningPlex theme's DOM and top layer. */
+.lfm dialog.lfm-action-dialog {
+    position: fixed;
+    inset: 0;
+    margin: auto;
+    width: min(560px, calc(100% - 32px));
+    max-width: calc(100% - 32px);
+    max-height: calc(100vh - 32px);
+    max-height: calc(100dvh - 32px);
+    padding: 0;
+    box-sizing: border-box;
+    border: 1px solid var(--lfm-border);
+    border-radius: var(--lfm-radius, 16px);
+    background: var(--lfm-surface);
+    color: var(--lfm-text);
+    font-family: inherit;
+    box-shadow: 0 24px 72px rgb(0 0 0 / 24%);
+    overflow: hidden;
+}
+.lfm dialog.lfm-action-dialog:not([open]) { display: none; }
+.lfm dialog.lfm-action-dialog[open] { display: flex; flex-direction: column; }
+.lfm dialog.lfm-action-dialog::backdrop { background: rgb(0 0 0 / 48%); }
+.lfm .lfm-dialog-header, .lfm .lfm-dialog-footer {
+    flex: 0 0 auto;
+    padding: 18px 22px;
+    border-color: var(--lfm-border);
+}
+.lfm .lfm-dialog-header { border-bottom: 1px solid var(--lfm-border); }
+.lfm .lfm-dialog-header h2 {
+    margin: 0;
+    font-size: 18px;
+    line-height: 1.5;
+    font-weight: 700;
+    color: var(--lfm-text);
+    overflow-wrap: anywhere;
+}
+.lfm .lfm-dialog-header h2:focus { outline: none; }
+.lfm .lfm-dialog-body {
+    min-height: 0;
+    padding: 20px 22px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    font-size: 14px;
+    line-height: 1.7;
+    overflow-wrap: anywhere;
+}
+.lfm .lfm-dialog-body > :last-child { margin-bottom: 0; }
+.lfm .lfm-dialog-body .lfm-confirm-course-list { margin: 12px 0; }
+.lfm .lfm-dialog-error { margin: 16px 0 0; }
+.lfm .lfm-dialog-progress { display: flex; align-items: center; gap: 8px; margin: 12px 0 0; }
+.lfm .lfm-dialog-footer {
+    border-top: 1px solid var(--lfm-border);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 10px;
+}
+@media (max-width: 480px) {
+    .lfm .lfm-dialog-header, .lfm .lfm-dialog-body, .lfm .lfm-dialog-footer { padding: 15px; }
+    .lfm .lfm-dialog-footer > button { flex: 1 1 auto; }
+}

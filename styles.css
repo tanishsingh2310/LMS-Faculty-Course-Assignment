@@ -1,0 +1,3031 @@
+/* ==================================================
+   Faculty & Course Assignment
+   University Dashboard inspired design system
+================================================== */
+
+.lfm {
+    --lfm-primary: var(--bs-primary, var(--primary, #294fc2));
+    --lfm-text: var(--bs-body-color, #1c2940);
+    --lfm-muted: var(--bs-secondary-color, #6f7d94);
+    --lfm-border: var(--bs-border-color, #dfe6f1);
+    --lfm-surface: var(--bs-body-bg, #ffffff);
+
+    --lfm-page: color-mix(
+        in srgb,
+        var(--lfm-surface) 96%,
+        var(--lfm-primary)
+    );
+
+    --lfm-soft: color-mix(
+        in srgb,
+        var(--lfm-surface) 92%,
+        var(--lfm-primary)
+    );
+
+    --lfm-radius: 16px;
+
+    --lfm-shadow: 0 5px 22px
+        rgb(31 49 86 / 4%);
+
+    --lfm-hover-shadow: 0 14px 32px
+        rgb(31 49 86 / 10%);
+
+    width: 100%;
+    color: var(--lfm-text);
+    font-family: inherit;
+}
+
+
+/* ==================================================
+   LOCAL PREVIEW PALETTE
+
+   Reference colours from University Dashboard.
+   These overrides are not active inside LearningPlex.
+================================================== */
+
+.lfm[data-preview="true"] {
+    --lfm-primary: #294fc2;
+    --lfm-text: #1c2940;
+    --lfm-muted: #6f7d94;
+    --lfm-border: #dfe6f1;
+    --lfm-surface: #ffffff;
+    --lfm-page: #f3f6fc;
+    --lfm-soft: #edf2fa;
+}
+
+.lfm[data-preview="true"] .text-primary {
+    color: var(--lfm-primary) !important;
+}
+
+.lfm[data-preview="true"] .text-muted {
+    color: var(--lfm-muted) !important;
+}
+
+.lfm[data-preview="true"] .btn-primary {
+    --bs-btn-bg: #294fc2;
+    --bs-btn-border-color: #294fc2;
+    --bs-btn-hover-bg: #2445aa;
+    --bs-btn-hover-border-color: #2445aa;
+    --bs-btn-active-bg: #203d96;
+    --bs-btn-active-border-color: #203d96;
+    --bs-btn-disabled-bg: #294fc2;
+    --bs-btn-disabled-border-color: #294fc2;
+    --bs-btn-focus-shadow-rgb: 41, 79, 194;
+}
+
+.lfm[data-preview="true"] a {
+    --bs-link-color-rgb: 41, 79, 194;
+    --bs-link-hover-color-rgb: 32, 61, 150;
+}
+
+
+/* ==================================================
+   RESET AND COMMON STYLES
+================================================== */
+
+.lfm *,
+.lfm *::before,
+.lfm *::after {
+    box-sizing: border-box;
+}
+
+.lfm button,
+.lfm input,
+.lfm select,
+.lfm textarea {
+    font-family: inherit;
+}
+
+.lfm button {
+    cursor: pointer;
+}
+
+.lfm button:disabled {
+    cursor: not-allowed;
+}
+
+.lfm button:focus-visible,
+.lfm a:focus-visible {
+    outline: 2px solid var(--lfm-primary);
+    outline-offset: 3px;
+}
+
+.lfm .card {
+    color: var(--lfm-text);
+    background: var(--lfm-surface);
+    border-color: var(--lfm-border);
+    border-radius: var(--lfm-radius);
+}
+
+.lfm .text-muted {
+    color: var(--lfm-muted) !important;
+}
+
+
+/* ==================================================
+   MAIN APPLICATION LAYOUT
+================================================== */
+
+.lfm .lfm-app {
+    width: 100%;
+    min-width: 0;
+    min-height: 100vh;
+    padding: 32px;
+    margin: 0 auto;
+
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+
+    background-color: var(--lfm-page);
+
+    background-image: radial-gradient(
+        ellipse at top left,
+        color-mix(
+            in srgb,
+            var(--lfm-primary) 8%,
+            transparent
+        ),
+        transparent 45%
+    );
+}
+
+.lfm .lfm-dashboard {
+    width: 100%;
+    max-width: 1480px;
+    margin: 0 auto;
+
+    display: flex;
+    flex-direction: column;
+    gap: 30px;
+}
+
+
+/* ==================================================
+   PAGE HEADINGS
+================================================== */
+
+.lfm .lfm-page-header {
+    width: 100%;
+    max-width: 1480px;
+    margin: 0 auto 12px;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+
+    text-align: center;
+}
+
+.lfm .lfm-page-header h1 {
+    margin: 0;
+
+    color: var(--lfm-text);
+
+    font-size: clamp(27px, 3vw, 36px);
+    font-weight: 780;
+    letter-spacing: -0.8px;
+    line-height: 1.2;
+}
+
+.lfm .lfm-page-header p {
+    margin: 0;
+    max-width: 850px;
+
+    color: var(--lfm-muted);
+
+    font-size: 14px;
+    line-height: 1.65;
+}
+
+
+/* ==================================================
+   DASHBOARD GRID
+================================================== */
+
+.lfm .lfm-dashboard-grid {
+    display: grid;
+
+    grid-template-columns:
+        repeat(4, minmax(0, 1fr));
+
+    gap: 20px;
+}
+
+
+/* ==================================================
+   DASHBOARD CARDS
+================================================== */
+
+.lfm .lfm-dashboard-card {
+    display: flex;
+    flex-direction: column;
+
+    width: 100%;
+    min-width: 0;
+    min-height: 240px;
+
+    border: 1px solid var(--lfm-border);
+    border-radius: var(--lfm-radius);
+
+    background: var(--lfm-surface);
+
+    box-shadow: var(--lfm-shadow);
+
+    overflow: hidden;
+    cursor: pointer;
+
+    transition:
+        border-color 160ms ease,
+        box-shadow 160ms ease,
+        transform 160ms ease;
+}
+
+.lfm .lfm-dashboard-card:hover {
+    transform: translateY(-2px);
+
+    border-color: color-mix(
+        in srgb,
+        var(--lfm-primary) 35%,
+        var(--lfm-border)
+    );
+
+    box-shadow: var(--lfm-hover-shadow);
+
+    text-decoration: none;
+}
+
+.lfm .lfm-card-body {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+
+    padding: 22px;
+}
+
+.lfm .lfm-card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.lfm .lfm-card-icon {
+    display: grid;
+    place-items: center;
+
+    width: 49px;
+    height: 49px;
+
+    flex-shrink: 0;
+
+    color: var(--lfm-primary);
+    background: var(--lfm-soft);
+
+    border-radius: 12px;
+}
+
+.lfm .lfm-card-content {
+    flex: 1;
+}
+
+.lfm .lfm-card-count {
+    margin-bottom: 10px;
+
+    color: var(--lfm-text);
+
+    font-size: clamp(28px, 2.5vw, 34px);
+    font-weight: 750;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.2;
+}
+
+.lfm .lfm-card-content h2 {
+    margin: 0 0 8px;
+
+    color: var(--lfm-text);
+
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: -0.3px;
+}
+
+.lfm .lfm-card-content p {
+    margin: 0;
+
+    color: var(--lfm-muted);
+
+    font-size: 13px;
+    line-height: 1.65;
+}
+
+.lfm .lfm-card-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 10px;
+
+    padding: 16px 22px;
+
+    border-top: 1px solid var(--lfm-border);
+
+    color: var(--lfm-primary);
+
+    font-size: 13px;
+    font-weight: 650;
+}
+
+
+/* ==================================================
+   NAVIGATION AND BACK BUTTON
+================================================== */
+
+.lfm .lfm-navigation-bar {
+    display: flex;
+    flex-direction: row-reverse;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+
+    width: 100%;
+    max-width: 1480px;
+
+    margin: 0 auto;
+
+    gap: 16px;
+}
+
+.lfm .lfm-breadcrumb {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+
+    gap: 8px;
+
+    color: var(--lfm-muted);
+    font-size: 13px;
+}
+
+.lfm .lfm-breadcrumb-link {
+    display: inline-flex;
+    align-items: center;
+
+    gap: 7px;
+
+    color: var(--lfm-primary);
+    text-decoration: none;
+}
+
+.lfm .lfm-breadcrumb-link:hover {
+    text-decoration: underline;
+}
+
+.lfm .lfm-navigation-bar > button {
+    min-height: 42px;
+    padding: 9px 15px;
+
+    border: 1px solid var(--lfm-border);
+    border-radius: 10px;
+
+    background: var(--lfm-surface);
+    color: var(--lfm-primary);
+
+    box-shadow: 0 2px 7px rgb(26 48 92 / 5%);
+
+    font-size: 13px;
+    font-weight: 700;
+
+    transition:
+        background 150ms ease,
+        transform 150ms ease;
+}
+
+.lfm .lfm-navigation-bar > button:hover {
+    background: var(--lfm-soft);
+    color: var(--lfm-primary);
+    transform: translateY(-1px);
+}
+
+
+/* ==================================================
+   BUTTONS
+================================================== */
+
+.lfm .lfm-inline-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    gap: 8px;
+
+    white-space: nowrap;
+}
+
+.lfm .btn-primary {
+    min-height: 38px;
+    padding: 9px 14px;
+
+    border-radius: 8px;
+
+    font-size: 13px;
+    font-weight: 650;
+
+    box-shadow: 0 3px 10px
+        rgb(31 49 86 / 10%);
+}
+
+
+/* ==================================================
+   STAFF LISTING PANEL
+================================================== */
+
+.lfm .lfm-staff-panel {
+    width: 100%;
+    min-width: 0;
+    max-width: 1480px;
+
+    margin: 0 auto;
+
+    border: 1px solid var(--lfm-border);
+    border-radius: var(--lfm-radius);
+
+    background: var(--lfm-surface);
+
+    box-shadow: var(--lfm-shadow);
+
+    overflow: hidden;
+}
+
+.lfm .lfm-table-toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+
+    gap: 18px;
+
+    padding: 22px;
+}
+
+.lfm .lfm-section-title {
+    display: flex;
+    align-items: center;
+
+    gap: 9px;
+
+    margin: 0 0 6px;
+
+    color: var(--lfm-text);
+
+    font-size: 19px;
+    font-weight: 700;
+}
+
+
+/* ==================================================
+   TABLE SEARCH
+================================================== */
+
+.lfm .lfm-search {
+    width: 350px;
+    max-width: 100%;
+
+    min-height: 44px;
+}
+
+.lfm .lfm-search .input-group-text {
+    display: flex;
+    align-items: center;
+
+    padding: 10px 12px;
+
+    border-color: var(--lfm-border);
+    border-radius: 10px 0 0 10px;
+
+    background: var(--lfm-surface);
+    color: var(--lfm-muted);
+}
+
+.lfm .lfm-search input {
+    min-width: 0;
+    min-height: 44px;
+
+    border-color: var(--lfm-border);
+    border-radius: 0 10px 10px 0;
+
+    background: var(--lfm-surface);
+    color: var(--lfm-text);
+
+    font-size: 13px;
+}
+
+.lfm .lfm-search input:focus {
+    border-color: var(--lfm-primary);
+
+    box-shadow: 0 0 0 3px
+        color-mix(
+            in srgb,
+            var(--lfm-primary) 12%,
+            transparent
+        );
+}
+
+
+/* ==================================================
+   STAFF TABLE
+================================================== */
+
+.lfm .table-responsive {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.lfm .lfm-staff-table {
+    --bs-table-bg: var(--lfm-surface);
+    --bs-table-color: var(--lfm-text);
+    --bs-table-border-color: var(--lfm-border);
+    --bs-table-hover-bg: var(--lfm-soft);
+    --bs-table-hover-color: var(--lfm-text);
+
+    width: 100%;
+    min-width: 850px;
+
+    margin: 0;
+
+    border-collapse: separate;
+    border-spacing: 0;
+
+    text-align: left;
+    font-size: 13px;
+}
+
+.lfm .lfm-staff-table thead th {
+    padding: 15px 16px;
+
+    background: var(--lfm-soft);
+    color: var(--lfm-text);
+
+    border-bottom: 1px solid var(--lfm-border);
+
+    font-size: 12px;
+    font-weight: 750;
+
+    white-space: nowrap;
+    vertical-align: middle;
+}
+
+.lfm .lfm-staff-table tbody td {
+    padding: 15px 16px;
+
+    border-bottom: 1px solid var(--lfm-border);
+
+    vertical-align: middle;
+}
+
+.lfm .lfm-staff-table tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+.lfm .lfm-staff-table tbody tr {
+    transition: background 120ms ease;
+}
+
+.lfm .lfm-staff-table tbody tr:hover > td {
+    background-color: var(--lfm-soft);
+}
+
+.lfm .lfm-staff-table th:nth-child(5),
+.lfm .lfm-staff-table td:nth-child(5) {
+    text-align: center;
+}
+
+
+/* ==================================================
+   STAFF NAME AND COURSE COUNT
+================================================== */
+
+.lfm .lfm-person {
+    display: flex;
+    align-items: center;
+
+    gap: 10px;
+
+    min-width: 150px;
+}
+
+.lfm .lfm-person strong {
+    color: var(--lfm-text);
+
+    font-size: 13px;
+    font-weight: 650;
+}
+
+.lfm .lfm-avatar {
+    display: grid;
+    place-items: center;
+
+    width: 36px;
+    height: 36px;
+
+    flex-shrink: 0;
+
+    background: var(--lfm-soft);
+    color: var(--lfm-primary);
+
+    border-radius: 50%;
+}
+
+.lfm .lfm-course-count {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    min-width: 36px;
+    padding: 5px 10px;
+
+    background: var(--lfm-soft);
+    border-color: var(--lfm-border) !important;
+    border-radius: 8px;
+
+    color: var(--lfm-text);
+
+    font-size: 13px;
+    font-weight: 700;
+}
+
+
+/* ==================================================
+   PAGINATION
+================================================== */
+
+.lfm .lfm-pagination {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+
+    gap: 16px;
+
+    padding: 16px 20px;
+
+    border-top: 1px solid var(--lfm-border);
+}
+
+.lfm .lfm-pagination-controls {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    gap: 8px;
+    padding: 5px;
+
+    background: var(--lfm-soft);
+
+    border: 1px solid var(--lfm-border);
+    border-radius: 11px;
+}
+
+.lfm .lfm-pagination-controls > span {
+    min-width: 60px;
+    padding: 0 8px;
+
+    color: var(--lfm-muted);
+
+    font-size: 12px;
+    font-weight: 650;
+
+    text-align: center;
+    white-space: nowrap;
+}
+
+.lfm .lfm-pagination-controls button {
+    min-height: 38px;
+    padding: 8px 13px;
+
+    border: 1px solid var(--lfm-border);
+    border-radius: 8px;
+
+    background: var(--lfm-surface);
+    color: var(--lfm-text);
+
+    font-size: 13px;
+    font-weight: 650;
+}
+
+.lfm .lfm-pagination-controls button:hover:not(:disabled) {
+    border-color: var(--lfm-primary);
+
+    background: var(--lfm-soft);
+    color: var(--lfm-primary);
+}
+
+.lfm .lfm-pagination-controls button:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+
+/* ==================================================
+   STAFF PROFILE PANEL
+
+   Shared styling for upcoming Assign Courses page.
+================================================== */
+
+.lfm .lfm-profile-panel {
+    width: 100%;
+
+    padding: 27px;
+
+    border: 1px solid var(--lfm-border);
+    border-radius: var(--lfm-radius);
+
+    background: var(--lfm-surface);
+
+    box-shadow: var(--lfm-shadow);
+}
+
+.lfm .lfm-profile-name {
+    margin: 0;
+
+    color: var(--lfm-text);
+
+    font-size: 26px;
+    font-weight: 750;
+    letter-spacing: -0.45px;
+}
+
+.lfm .lfm-profile-designation {
+    margin: 6px 0 0;
+
+    color: var(--lfm-muted);
+
+    font-size: 13px;
+}
+
+.lfm .lfm-profile-details {
+    display: grid;
+
+    grid-template-columns:
+        repeat(2, minmax(0, 1fr));
+
+    gap: 20px 34px;
+
+    margin-top: 22px;
+    padding-top: 20px;
+
+    border-top: 1px solid var(--lfm-border);
+}
+
+.lfm .lfm-profile-detail {
+    display: flex;
+    flex-direction: column;
+
+    min-width: 0;
+
+    gap: 6px;
+}
+
+.lfm .lfm-profile-detail span {
+    color: var(--lfm-muted);
+
+    font-size: 12px;
+}
+
+.lfm .lfm-profile-detail strong {
+    overflow-wrap: anywhere;
+
+    color: var(--lfm-text);
+
+    font-size: 13px;
+    font-weight: 650;
+}
+
+
+/* ==================================================
+   ACADEMIC FILTER PANEL
+
+   Shared styling for academic year and semester.
+================================================== */
+
+.lfm .lfm-academic-panel {
+    padding: 25px 28px;
+
+    border: 1px solid var(--lfm-border);
+    border-radius: 18px;
+
+    background: var(--lfm-surface);
+
+    box-shadow: var(--lfm-shadow);
+}
+
+.lfm .lfm-academic-heading {
+    display: flex;
+    align-items: center;
+
+    gap: 14px;
+
+    margin-bottom: 23px;
+}
+
+.lfm .lfm-academic-icon {
+    display: grid;
+    place-items: center;
+
+    width: 49px;
+    height: 49px;
+
+    flex-shrink: 0;
+
+    color: var(--lfm-primary);
+    background: var(--lfm-soft);
+
+    border-radius: 14px;
+}
+
+.lfm .lfm-academic-heading h2 {
+    margin: 0;
+
+    font-size: 20px;
+    font-weight: 750;
+}
+
+.lfm .lfm-academic-heading p {
+    margin: 5px 0 0;
+
+    color: var(--lfm-muted);
+    font-size: 13px;
+}
+
+.lfm .lfm-academic-controls {
+    display: grid;
+
+    grid-template-columns:
+        repeat(2, minmax(0, 1fr));
+
+    gap: 20px;
+}
+
+.lfm .lfm-academic-field {
+    display: flex;
+    flex-direction: column;
+
+    gap: 9px;
+}
+
+.lfm .lfm-academic-field label {
+    color: var(--lfm-text);
+
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.lfm .lfm-academic-field select {
+    width: 100%;
+    min-height: 49px;
+
+    padding: 10px 15px;
+
+    border: 1px solid var(--lfm-border);
+    border-radius: 11px;
+
+    background-color: var(--lfm-surface);
+    color: var(--lfm-text);
+
+    font-size: 14px;
+    font-weight: 600;
+
+    cursor: pointer;
+}
+
+.lfm .lfm-academic-field select:focus-visible {
+    outline: 2px solid var(--lfm-primary);
+    outline-offset: 2px;
+}
+
+.lfm .lfm-academic-field select:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+
+/* ==================================================
+   LOADING AND EMPTY STATES
+================================================== */
+
+.lfm .lfm-loading {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    gap: 12px;
+    min-height: 180px;
+
+    color: var(--lfm-muted);
+}
+
+.lfm .lfm-staff-table .lfm-empty {
+    padding: 40px 20px;
+
+    text-align: center;
+    color: var(--lfm-muted);
+}
+
+.lfm .lfm-placeholder {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+
+    gap: 16px;
+
+    min-height: 350px;
+    padding: 45px 24px;
+
+    text-align: center;
+}
+
+.lfm .lfm-placeholder h2,
+.lfm .lfm-placeholder p {
+    margin: 0;
+}
+
+
+/* ==================================================
+   RESPONSIVE DESIGN
+================================================== */
+
+@media (max-width: 1100px) {
+
+    .lfm .lfm-app {
+        padding: 26px;
+    }
+
+    .lfm .lfm-dashboard-grid {
+        grid-template-columns:
+            repeat(2, minmax(0, 1fr));
+    }
+
+}
+
+@media (max-width: 650px) {
+
+    .lfm .lfm-app {
+        padding: 18px 12px;
+        gap: 18px;
+    }
+
+    .lfm .lfm-dashboard-grid {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 14px;
+    }
+
+    .lfm .lfm-page-header h1 {
+        font-size: 26px;
+    }
+
+    .lfm .lfm-card-body {
+        padding: 19px;
+    }
+
+    .lfm .lfm-navigation-bar {
+        flex-direction: row;
+    }
+
+    .lfm .lfm-table-toolbar {
+        padding: 18px;
+    }
+
+    .lfm .lfm-search {
+        width: 100%;
+    }
+
+    .lfm .lfm-profile-panel,
+    .lfm .lfm-academic-panel {
+        padding: 18px;
+    }
+
+    .lfm .lfm-profile-details,
+    .lfm .lfm-academic-controls {
+        grid-template-columns:
+            minmax(0, 1fr);
+    }
+
+    .lfm .lfm-pagination {
+        justify-content: center;
+    }
+
+    .lfm .lfm-staff-table thead th,
+    .lfm .lfm-staff-table tbody td {
+        padding: 12px;
+    }
+
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .lfm .lfm-dashboard-card,
+    .lfm .lfm-navigation-bar > button,
+    .lfm .lfm-staff-table tbody tr {
+        transition: none;
+    }
+
+    .lfm .lfm-dashboard-card:hover,
+    .lfm .lfm-navigation-bar > button:hover {
+        transform: none;
+    }
+
+}
+/* ==================================================
+   PHASE 3
+   STAFF PROFILE AND COURSE ASSIGNMENT
+================================================== */
+
+.lfm .lfm-assign-page {
+    width: 100%;
+    max-width: 1480px;
+
+    margin: 0 auto;
+
+    display: flex;
+    flex-direction: column;
+
+    gap: 24px;
+
+    min-width: 0;
+}
+
+
+/* ==================================================
+   ASSIGNMENT PANEL
+================================================== */
+
+.lfm .lfm-assignment-panel {
+    width: 100%;
+    min-width: 0;
+
+    padding: 26px;
+
+    border: 1px solid var(--lfm-border);
+    border-radius: var(--lfm-radius);
+
+    background: var(--lfm-surface);
+
+    box-shadow: var(--lfm-shadow);
+}
+
+
+/* ==================================================
+   ASSIGNMENT PANEL HEADER
+================================================== */
+
+.lfm .lfm-assignment-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+
+    gap: 16px;
+
+    margin-bottom: 22px;
+}
+
+.lfm .lfm-assignment-toolbar h2 {
+    margin: 0 0 7px;
+
+    color: var(--lfm-text);
+
+    font-size: 20px;
+    font-weight: 750;
+    letter-spacing: -0.3px;
+}
+
+.lfm .lfm-assignment-toolbar p {
+    margin: 0;
+
+    color: var(--lfm-muted);
+
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+
+/* ==================================================
+   COURSE SELECTION TOOLBAR
+================================================== */
+
+.lfm .lfm-selection-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+
+    gap: 14px;
+
+    padding: 12px 16px;
+
+    margin-bottom: 16px;
+
+    background: var(--lfm-soft);
+
+    border: 1px solid var(--lfm-border);
+    border-radius: 10px;
+}
+
+.lfm .lfm-selection-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+
+    gap: 8px;
+}
+
+.lfm .lfm-selection-actions button {
+    padding: 7px 12px;
+
+    border-color: var(--lfm-border);
+    border-radius: 8px;
+
+    background: var(--lfm-surface);
+    color: var(--lfm-text);
+
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.lfm .lfm-selection-actions button:hover:not(:disabled) {
+    border-color: var(--lfm-primary);
+    color: var(--lfm-primary);
+}
+
+
+/* ==================================================
+   CATEGORY TREE
+================================================== */
+
+.lfm .lfm-category-tree {
+    display: flex;
+    flex-direction: column;
+
+    gap: 12px;
+}
+
+.lfm .lfm-tree-category {
+    min-width: 0;
+}
+
+.lfm .lfm-tree-root {
+    border: 1px solid var(--lfm-border);
+    border-radius: 12px;
+
+    overflow: hidden;
+}
+
+
+/* ==================================================
+   CATEGORY HEADINGS
+================================================== */
+
+.lfm .lfm-tree-category-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 12px;
+
+    min-width: 0;
+    padding: 11px 14px;
+
+    background: var(--lfm-soft);
+
+    border-radius: 8px;
+}
+
+.lfm .lfm-tree-root > .lfm-tree-category-header {
+    border-radius: 0;
+}
+
+.lfm .lfm-tree-toggle {
+    display: flex;
+    align-items: center;
+
+    flex: 1;
+
+    gap: 10px;
+
+    min-width: 0;
+    padding: 5px 0;
+
+    border: 0;
+    background: transparent;
+
+    color: var(--lfm-text);
+
+    font-size: 14px;
+    font-weight: 650;
+
+    text-align: left;
+}
+
+.lfm .lfm-tree-toggle > svg {
+    flex-shrink: 0;
+}
+
+.lfm .lfm-tree-toggle > span {
+    overflow-wrap: anywhere;
+}
+
+.lfm .lfm-tree-folder {
+    color: var(--lfm-primary);
+}
+
+
+/* ==================================================
+   CATEGORY COURSE COUNT
+================================================== */
+
+.lfm .lfm-tree-count {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    flex-shrink: 0;
+
+    min-width: 28px;
+    min-height: 26px;
+
+    padding: 4px 10px;
+
+    border: 1px solid var(--lfm-border);
+    border-radius: 7px;
+
+    background: var(--lfm-surface);
+
+    color: var(--lfm-muted);
+
+    font-size: 11px;
+    font-weight: 650;
+
+    white-space: nowrap;
+}
+
+
+/* ==================================================
+   SELECT ALL CHECKBOX
+================================================== */
+
+.lfm .lfm-tree-select-all {
+    display: flex;
+    align-items: center;
+
+    flex-shrink: 0;
+
+    gap: 7px;
+
+    margin: 0;
+
+    color: var(--lfm-muted);
+
+    font-size: 12px;
+
+    cursor: pointer;
+}
+
+.lfm .lfm-tree-select-all .form-check-input,
+.lfm .lfm-tree-course .form-check-input {
+    width: 17px;
+    height: 17px;
+
+    flex-shrink: 0;
+
+    margin: 0;
+
+    cursor: pointer;
+}
+
+.lfm .lfm-tree-select-all .form-check-input:disabled,
+.lfm .lfm-tree-course .form-check-input:disabled {
+    cursor: not-allowed;
+}
+
+
+/* Match the University Dashboard palette
+   in the standalone preview. */
+
+.lfm[data-preview="true"] .form-check-input:checked,
+.lfm[data-preview="true"] .form-check-input:indeterminate {
+    background-color: var(--lfm-primary);
+    border-color: var(--lfm-primary);
+}
+
+
+/* ==================================================
+   NESTED CATEGORY CONTENT
+================================================== */
+
+.lfm .lfm-tree-content {
+    display: flex;
+    flex-direction: column;
+
+    gap: 8px;
+
+    padding: 12px 0 12px 18px;
+    margin-left: 16px;
+    margin-right: 12px;
+
+    border-left: 1px solid var(--lfm-border);
+}
+
+.lfm .lfm-tree-content > .lfm-tree-category {
+    margin: 2px 0;
+}
+
+
+/* ==================================================
+   INDIVIDUAL COURSE ROW
+================================================== */
+
+.lfm .lfm-tree-course {
+    display: flex;
+    align-items: center;
+
+    gap: 12px;
+
+    min-width: 0;
+    min-height: 48px;
+
+    margin: 0;
+    padding: 11px 13px;
+
+    background: var(--lfm-surface);
+
+    border: 1px solid var(--lfm-border);
+    border-radius: 8px;
+
+    cursor: pointer;
+
+    transition:
+        background 150ms ease,
+        border-color 150ms ease;
+}
+
+.lfm .lfm-tree-course:hover {
+    background: var(--lfm-soft);
+
+    border-color: color-mix(
+        in srgb,
+        var(--lfm-primary) 30%,
+        var(--lfm-border)
+    );
+}
+
+.lfm .lfm-tree-course-icon {
+    flex-shrink: 0;
+
+    color: var(--lfm-muted);
+}
+
+.lfm .lfm-tree-course-name {
+    flex: 1;
+    min-width: 0;
+
+    color: var(--lfm-text);
+
+    font-size: 13px;
+    font-weight: 550;
+
+    overflow-wrap: anywhere;
+}
+
+
+/* ==================================================
+   SELECTED COURSE
+================================================== */
+
+.lfm .lfm-tree-course:has(
+    .form-check-input:checked:not(:disabled)
+) {
+    background: var(--lfm-soft);
+
+    border-color: color-mix(
+        in srgb,
+        var(--lfm-primary) 45%,
+        var(--lfm-border)
+    );
+}
+
+
+/* ==================================================
+   ALREADY ASSIGNED COURSES
+================================================== */
+
+.lfm .lfm-tree-course-assigned {
+    background: var(--lfm-page);
+    cursor: default;
+}
+
+.lfm .lfm-tree-course-assigned .lfm-tree-course-name {
+    color: var(--lfm-muted);
+}
+
+.lfm .lfm-assigned-label {
+    display: inline-flex;
+    align-items: center;
+
+    gap: 5px;
+
+    flex-shrink: 0;
+
+    padding: 4px 8px;
+
+    border: 1px solid var(--lfm-border);
+    border-radius: 6px;
+
+    color: var(--lfm-muted);
+
+    font-size: 11px;
+    font-weight: 600;
+
+    white-space: nowrap;
+}
+
+
+/* ==================================================
+   EMPTY CATEGORY
+================================================== */
+
+.lfm .lfm-tree-empty {
+    padding: 10px 12px;
+    margin: 0;
+
+    color: var(--lfm-muted);
+
+    font-size: 13px;
+}
+
+
+/* ==================================================
+   EMPTY STATE
+================================================== */
+
+.lfm .lfm-tree-empty-state {
+    display: flex;
+    flex-direction: column;
+
+    align-items: center;
+    justify-content: center;
+
+    min-height: 220px;
+    padding: 32px 20px;
+
+    gap: 12px;
+
+    text-align: center;
+
+    color: var(--lfm-muted);
+}
+
+.lfm .lfm-tree-empty-state h3 {
+    margin: 0;
+
+    color: var(--lfm-text);
+
+    font-weight: 650;
+}
+
+
+/* ==================================================
+   ASSIGNMENT FOOTER
+================================================== */
+
+.lfm .lfm-assignment-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+
+    gap: 16px;
+
+    margin-top: 24px;
+    padding-top: 20px;
+
+    border-top: 1px solid var(--lfm-border);
+}
+
+.lfm .lfm-selection-summary {
+    display: flex;
+    align-items: center;
+
+    gap: 8px;
+
+    color: var(--lfm-muted);
+
+    font-size: 13px;
+}
+
+.lfm .lfm-selection-summary strong {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    min-width: 34px;
+    min-height: 34px;
+
+    padding: 5px 10px;
+
+    border-radius: 8px;
+
+    background: var(--lfm-soft);
+
+    color: var(--lfm-primary);
+
+    font-size: 15px;
+    font-weight: 750;
+}
+
+.lfm .lfm-assignment-footer > button {
+    min-height: 44px;
+
+    padding: 11px 18px;
+}
+
+
+/* ==================================================
+   ASSIGNMENT CONFIRMATION
+================================================== */
+
+.lfm .lfm-assignment-confirm {
+    margin-top: 24px;
+    padding: 22px;
+
+    background: var(--lfm-soft);
+
+    border: 1px solid var(--lfm-border);
+    border-radius: 12px;
+}
+
+.lfm .lfm-assignment-confirm h3 {
+    margin: 0 0 10px;
+
+    color: var(--lfm-text);
+
+    font-size: 16px;
+    font-weight: 700;
+}
+
+.lfm .lfm-assignment-confirm p {
+    margin: 0;
+
+    color: var(--lfm-text);
+
+    font-size: 13px;
+    line-height: 1.7;
+}
+
+.lfm .lfm-confirm-course-list {
+    margin: 15px 0;
+    padding-left: 24px;
+
+    font-size: 13px;
+    line-height: 1.9;
+}
+
+.lfm .lfm-confirm-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+
+    gap: 10px;
+
+    margin-top: 20px;
+}
+
+
+/* ==================================================
+   SUCCESS AND ERROR MESSAGES
+================================================== */
+
+.lfm .lfm-feedback-row {
+    display: flex;
+    align-items: flex-start;
+
+    gap: 10px;
+}
+
+.lfm .lfm-feedback-row > svg {
+    flex-shrink: 0;
+}
+
+.lfm .lfm-assignment-result {
+    margin-top: 24px;
+    margin-bottom: 0;
+
+    border-radius: 10px;
+}
+
+.lfm .lfm-assignment-result strong {
+    font-size: 14px;
+    font-weight: 700;
+}
+
+
+/* ==================================================
+   RESPONSIVE ASSIGNMENT LAYOUT
+================================================== */
+
+@media (max-width: 650px) {
+
+    .lfm .lfm-assign-page {
+        gap: 16px;
+    }
+
+    .lfm .lfm-assignment-panel {
+        padding: 16px;
+    }
+
+    .lfm .lfm-tree-category-header {
+        padding: 10px;
+        gap: 8px;
+    }
+
+    .lfm .lfm-tree-toggle {
+        font-size: 13px;
+        gap: 6px;
+    }
+
+    .lfm .lfm-tree-content {
+        padding-left: 8px;
+        margin-left: 6px;
+        margin-right: 6px;
+    }
+
+    .lfm .lfm-tree-select-all span {
+        display: none;
+    }
+
+    .lfm .lfm-tree-course {
+        flex-wrap: wrap;
+
+        gap: 8px;
+
+        padding: 10px;
+    }
+
+    .lfm .lfm-tree-course-name {
+        flex-basis: 65%;
+    }
+
+    .lfm .lfm-assigned-label {
+        margin-left: 24px;
+    }
+
+    .lfm .lfm-assignment-footer {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .lfm .lfm-confirm-actions {
+        justify-content: stretch;
+    }
+
+    .lfm .lfm-confirm-actions > button {
+        flex: 1;
+    }
+
+}
+
+
+@media (prefers-reduced-motion: reduce) {
+
+    .lfm .lfm-tree-course {
+        transition: none;
+    }
+
+}
+/* ==================================================
+   PHASE 4
+   VIRTUAL COURSE CATALOGUE
+================================================== */
+
+.lfm .lfm-catalogue-page,
+.lfm .lfm-course-form {
+    width: 100%;
+    max-width: 1480px;
+
+    min-width: 0;
+
+    margin: 0 auto;
+
+    display: flex;
+    flex-direction: column;
+
+    gap: 24px;
+}
+
+
+/* ==================================================
+   PAGE ACTIONS
+================================================== */
+
+.lfm .lfm-page-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+
+    gap: 12px;
+}
+
+.lfm .lfm-page-actions > button {
+    min-height: 43px;
+
+    padding: 10px 17px;
+
+    border-radius: 9px;
+
+    font-size: 13px;
+    font-weight: 650;
+}
+
+
+/* ==================================================
+   CATALOGUE FILTER TOOLBAR
+================================================== */
+
+.lfm .lfm-catalogue-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+
+    gap: 18px;
+
+    margin-bottom: 20px;
+}
+
+.lfm .lfm-archive-filter {
+    display: inline-flex;
+    align-items: center;
+
+    gap: 9px;
+
+    margin: 0;
+
+    color: var(--lfm-muted);
+
+    font-size: 13px;
+    font-weight: 550;
+
+    cursor: pointer;
+}
+
+.lfm .lfm-archive-filter input {
+    width: 17px;
+    height: 17px;
+
+    margin: 0;
+
+    cursor: pointer;
+}
+
+.lfm .lfm-catalogue-summary {
+    display: flex;
+    align-items: center;
+
+    gap: 8px;
+
+    padding: 13px 16px;
+
+    margin-bottom: 18px;
+
+    background: var(--lfm-soft);
+
+    border: 1px solid var(--lfm-border);
+    border-radius: 9px;
+
+    color: var(--lfm-muted);
+
+    font-size: 12px;
+    font-weight: 650;
+}
+
+.lfm .lfm-catalogue-summary svg {
+    flex-shrink: 0;
+
+    color: var(--lfm-primary);
+}
+
+
+/* ==================================================
+   VIRTUAL COURSE ROW
+================================================== */
+
+.lfm .lfm-catalogue-course {
+    display: flex;
+    align-items: center;
+
+    gap: 16px;
+
+    min-width: 0;
+
+    padding: 14px;
+
+    background: var(--lfm-surface);
+
+    border: 1px solid var(--lfm-border);
+    border-radius: 11px;
+
+    transition:
+        background 150ms ease,
+        border-color 150ms ease,
+        box-shadow 150ms ease;
+}
+
+.lfm .lfm-catalogue-course:hover {
+    border-color: color-mix(
+        in srgb,
+        var(--lfm-primary) 30%,
+        var(--lfm-border)
+    );
+
+    box-shadow: var(--lfm-shadow);
+}
+
+
+/* ==================================================
+   COURSE THUMBNAIL
+================================================== */
+
+.lfm .lfm-course-thumbnail {
+    display: grid;
+    place-items: center;
+
+    width: 100px;
+    height: 65px;
+
+    flex-shrink: 0;
+
+    overflow: hidden;
+
+    background: var(--lfm-soft);
+
+    border: 1px solid var(--lfm-border);
+    border-radius: 9px;
+
+    color: var(--lfm-primary);
+}
+
+.lfm .lfm-course-thumbnail img {
+    display: block;
+
+    width: 100%;
+    height: 100%;
+
+    object-fit: cover;
+}
+
+
+/* ==================================================
+   COURSE INFORMATION
+================================================== */
+
+.lfm .lfm-catalogue-course-info {
+    flex: 1;
+
+    min-width: 0;
+
+    display: flex;
+    flex-direction: column;
+
+    gap: 7px;
+}
+
+.lfm .lfm-catalogue-course-info h3 {
+    margin: 0;
+
+    color: var(--lfm-text);
+
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1.5;
+
+    overflow-wrap: anywhere;
+}
+
+.lfm .lfm-course-meta {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+
+    gap: 10px;
+}
+
+.lfm .lfm-course-meta > span {
+    display: inline-flex;
+    align-items: center;
+
+    gap: 6px;
+
+    color: var(--lfm-muted);
+
+    font-size: 12px;
+}
+
+.lfm .lfm-course-meta svg {
+    flex-shrink: 0;
+}
+
+.lfm .lfm-archived-label {
+    padding: 4px 8px;
+
+    background: var(--lfm-soft);
+
+    border: 1px solid var(--lfm-border);
+    border-radius: 6px;
+
+    font-size: 11px !important;
+    font-weight: 650;
+}
+
+
+/* ==================================================
+   COURSE ACTION BUTTONS
+================================================== */
+
+.lfm .lfm-catalogue-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+
+    gap: 8px;
+
+    flex-shrink: 0;
+}
+
+.lfm .lfm-catalogue-actions button {
+    min-height: 35px;
+
+    padding: 7px 10px;
+
+    border: 1px solid var(--lfm-border);
+    border-radius: 8px;
+
+    background: var(--lfm-surface);
+
+    color: var(--lfm-text);
+
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.lfm .lfm-catalogue-actions button:hover:not(:disabled) {
+    background: var(--lfm-soft);
+
+    border-color: var(--lfm-primary);
+
+    color: var(--lfm-primary);
+}
+
+.lfm .lfm-status-confirm {
+    margin-top: 0;
+    margin-bottom: 22px;
+}
+
+
+/* ==================================================
+   CREATE / EDIT COURSE FORM
+================================================== */
+
+.lfm .lfm-course-form {
+    max-width: 1150px;
+}
+
+.lfm .lfm-form-fields {
+    display: flex;
+    flex-direction: column;
+
+    gap: 24px;
+}
+
+.lfm .lfm-form-field {
+    display: flex;
+    flex-direction: column;
+
+    min-width: 0;
+
+    gap: 9px;
+}
+
+.lfm .lfm-form-field > label {
+    margin: 0;
+
+    color: var(--lfm-text);
+
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.lfm .lfm-form-field > small {
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+.lfm .lfm-form-field > input,
+.lfm .lfm-form-field > select {
+    width: 100%;
+
+    min-height: 49px;
+
+    padding: 11px 15px;
+
+    border: 1px solid var(--lfm-border);
+    border-radius: 10px;
+
+    background-color: var(--lfm-surface);
+
+    color: var(--lfm-text);
+
+    font-size: 14px;
+}
+
+.lfm .lfm-form-field > input:focus,
+.lfm .lfm-form-field > select:focus {
+    border-color: var(--lfm-primary);
+
+    box-shadow: 0 0 0 3px
+        color-mix(
+            in srgb,
+            var(--lfm-primary) 12%,
+            transparent
+        );
+}
+
+
+/* ==================================================
+   COURSE IMAGE UPLOAD
+================================================== */
+
+.lfm .lfm-image-upload {
+    position: relative;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+
+    gap: 18px;
+
+    padding: 25px;
+
+    background: var(--lfm-page);
+
+    border: 1px dashed var(--lfm-border);
+    border-radius: 13px;
+}
+
+.lfm .lfm-image-placeholder {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+
+    gap: 12px;
+
+    min-height: 145px;
+
+    text-align: center;
+
+    color: var(--lfm-muted);
+}
+
+.lfm .lfm-image-placeholder svg {
+    color: var(--lfm-primary);
+}
+
+.lfm .lfm-image-placeholder strong {
+    color: var(--lfm-text);
+
+    font-size: 15px;
+    font-weight: 650;
+}
+
+.lfm .lfm-image-placeholder span {
+    color: var(--lfm-muted);
+
+    font-size: 12px;
+}
+
+.lfm .lfm-image-preview {
+    width: 100%;
+    max-width: 500px;
+
+    aspect-ratio: 16 / 9;
+
+    overflow: hidden;
+
+    background: var(--lfm-surface);
+
+    border: 1px solid var(--lfm-border);
+    border-radius: 12px;
+}
+
+.lfm .lfm-image-preview img {
+    display: block;
+
+    width: 100%;
+    height: 100%;
+
+    object-fit: contain;
+}
+
+.lfm .lfm-image-actions {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+
+    gap: 10px;
+}
+
+.lfm .lfm-image-actions label,
+.lfm .lfm-image-actions button {
+    min-height: 40px;
+
+    padding: 9px 14px;
+
+    border-color: var(--lfm-border);
+    border-radius: 8px;
+
+    background: var(--lfm-surface);
+
+    color: var(--lfm-primary);
+
+    font-size: 13px;
+    font-weight: 650;
+
+    cursor: pointer;
+}
+
+.lfm .lfm-image-actions label:hover,
+.lfm .lfm-image-actions button:hover:not(:disabled) {
+    border-color: var(--lfm-primary);
+
+    background: var(--lfm-soft);
+}
+
+.lfm .lfm-file-input {
+    position: absolute;
+
+    width: 1px;
+    height: 1px;
+
+    padding: 0;
+    margin: -1px;
+
+    overflow: hidden;
+
+    clip-path: inset(50%);
+
+    border: 0;
+
+    white-space: nowrap;
+}
+
+.lfm .lfm-image-upload:focus-within {
+    outline: 2px solid var(--lfm-primary);
+    outline-offset: 2px;
+}
+
+.lfm .lfm-image-filename {
+    max-width: 100%;
+
+    margin: 0;
+
+    color: var(--lfm-muted);
+
+    font-size: 12px;
+    text-align: center;
+
+    overflow-wrap: anywhere;
+}
+
+
+/* ==================================================
+   FORM FOOTER
+================================================== */
+
+.lfm .lfm-form-footer {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+
+    gap: 12px;
+
+    margin-top: 28px;
+    padding-top: 22px;
+
+    border-top: 1px solid var(--lfm-border);
+}
+
+.lfm .lfm-form-footer > button {
+    min-height: 44px;
+
+    padding: 10px 20px;
+
+    border-radius: 9px;
+
+    font-size: 13px;
+    font-weight: 650;
+}
+
+
+/* ==================================================
+   COURSE PROFILE
+================================================== */
+
+.lfm .lfm-course-profile-heading {
+    display: flex;
+    align-items: center;
+
+    gap: 20px;
+}
+
+.lfm .lfm-course-profile-heading > div {
+    min-width: 0;
+}
+
+.lfm .lfm-course-profile-thumbnail {
+    width: 150px;
+    height: 95px;
+
+    border-radius: 12px;
+}
+
+.lfm .lfm-course-profile-heading
+.lfm-profile-name {
+    overflow-wrap: anywhere;
+}
+
+
+/* ==================================================
+   ASSIGNED INSTRUCTORS TABLE
+================================================== */
+
+.lfm .lfm-instructor-table {
+    min-width: 1000px;
+}
+
+.lfm .lfm-generated-course {
+    display: flex;
+    flex-direction: column;
+
+    gap: 6px;
+
+    min-width: 200px;
+    max-width: 330px;
+}
+
+.lfm .lfm-generated-course strong {
+    color: var(--lfm-text);
+
+    font-size: 13px;
+    font-weight: 650;
+}
+
+.lfm .lfm-generated-course span {
+    color: var(--lfm-muted);
+
+    font-size: 11px;
+    line-height: 1.6;
+
+    overflow-wrap: anywhere;
+}
+
+
+/* ==================================================
+   RESPONSIVE COURSE CATALOGUE
+================================================== */
+
+@media (max-width: 1100px) {
+
+    .lfm .lfm-catalogue-course {
+        flex-wrap: wrap;
+    }
+
+    .lfm .lfm-catalogue-actions {
+        width: 100%;
+
+        justify-content: flex-end;
+
+        padding-top: 10px;
+
+        border-top: 1px solid var(--lfm-border);
+    }
+
+}
+
+@media (max-width: 650px) {
+
+    .lfm .lfm-catalogue-page,
+    .lfm .lfm-course-form {
+        gap: 16px;
+    }
+
+    .lfm .lfm-page-actions {
+        justify-content: stretch;
+    }
+
+    .lfm .lfm-page-actions > button {
+        flex: 1;
+    }
+
+    .lfm .lfm-catalogue-toolbar {
+        align-items: flex-start;
+        flex-direction: column;
+
+        gap: 12px;
+    }
+
+    .lfm .lfm-catalogue-toolbar .lfm-search {
+        width: 100%;
+    }
+
+    .lfm .lfm-catalogue-course {
+        gap: 12px;
+
+        padding: 10px;
+    }
+
+    .lfm .lfm-course-thumbnail {
+        width: 72px;
+        height: 52px;
+    }
+
+    .lfm .lfm-catalogue-course-info h3 {
+        font-size: 13px;
+    }
+
+    .lfm .lfm-catalogue-actions {
+        justify-content: flex-start;
+
+        gap: 6px;
+    }
+
+    .lfm .lfm-catalogue-actions button {
+        min-height: 34px;
+
+        padding: 7px 9px;
+
+        font-size: 11px;
+    }
+
+    .lfm .lfm-form-fields {
+        gap: 20px;
+    }
+
+    .lfm .lfm-image-upload {
+        padding: 16px;
+    }
+
+    .lfm .lfm-form-footer {
+        justify-content: stretch;
+    }
+
+    .lfm .lfm-form-footer > button {
+        flex: 1;
+    }
+
+    .lfm .lfm-course-profile-heading {
+        gap: 12px;
+    }
+
+    .lfm .lfm-course-profile-thumbnail {
+        width: 90px;
+        height: 65px;
+    }
+
+    .lfm .lfm-course-profile-heading
+    .lfm-profile-name {
+        font-size: 21px;
+    }
+
+}
+
+
+@media (prefers-reduced-motion: reduce) {
+
+    .lfm .lfm-catalogue-course {
+        transition: none;
+    }
+
+}
+/* ==================================================
+   PHASE 5
+   BULK COURSE UPLOAD
+================================================== */
+
+.lfm .lfm-bulk-page {
+    width: 100%;
+    min-width: 0;
+    max-width: 1480px;
+
+    margin: 0 auto;
+}
+
+
+/* ==================================================
+   UPLOAD INSTRUCTIONS
+================================================== */
+
+.lfm .lfm-bulk-instructions {
+    display: flex;
+    flex-direction: column;
+
+    gap: 10px;
+
+    margin: 0 0 24px;
+    padding-left: 22px;
+
+    color: var(--lfm-text);
+
+    font-size: 13px;
+    line-height: 1.7;
+}
+
+.lfm .lfm-bulk-instructions code {
+    padding: 3px 6px;
+
+    border: 1px solid var(--lfm-border);
+    border-radius: 5px;
+
+    background: var(--lfm-soft);
+    color: var(--lfm-primary);
+
+    font-size: 12px;
+}
+
+
+/* ==================================================
+   DOWNLOAD BUTTONS
+================================================== */
+
+.lfm .lfm-bulk-download-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+
+    gap: 12px;
+}
+
+.lfm .lfm-bulk-download-actions button {
+    min-height: 42px;
+
+    padding: 10px 15px;
+
+    border: 1px solid var(--lfm-border);
+    border-radius: 9px;
+
+    background: var(--lfm-surface);
+    color: var(--lfm-primary);
+
+    font-size: 13px;
+    font-weight: 650;
+}
+
+.lfm .lfm-bulk-download-actions button:hover:not(:disabled) {
+    background: var(--lfm-soft);
+
+    border-color: var(--lfm-primary);
+
+    color: var(--lfm-primary);
+}
+
+
+/* ==================================================
+   FILE UPLOAD GRID
+================================================== */
+
+.lfm .lfm-bulk-upload-grid {
+    display: grid;
+
+    grid-template-columns:
+        repeat(2, minmax(0, 1fr));
+
+    gap: 22px;
+}
+
+
+/* ==================================================
+   FILE UPLOAD CARD
+================================================== */
+
+.lfm .lfm-bulk-file {
+    display: flex;
+    flex-direction: column;
+
+    align-items: center;
+    justify-content: center;
+
+    min-width: 0;
+    min-height: 285px;
+
+    gap: 15px;
+
+    padding: 28px 20px;
+
+    border: 1px dashed var(--lfm-border);
+    border-radius: 14px;
+
+    background: var(--lfm-page);
+
+    text-align: center;
+
+    transition:
+        background 160ms ease,
+        border-color 160ms ease;
+}
+
+.lfm .lfm-bulk-file:hover,
+.lfm .lfm-bulk-file:focus-within,
+.lfm .lfm-bulk-dragging {
+    border-color: var(--lfm-primary);
+
+    background: var(--lfm-soft);
+}
+
+
+/* ==================================================
+   FILE ICON
+================================================== */
+
+.lfm .lfm-bulk-file-icon {
+    display: grid;
+    place-items: center;
+
+    flex-shrink: 0;
+
+    width: 68px;
+    height: 68px;
+
+    border-radius: 16px;
+
+    background: var(--lfm-soft);
+
+    color: var(--lfm-primary);
+}
+
+.lfm .lfm-bulk-file h3 {
+    margin: 0;
+
+    color: var(--lfm-text);
+
+    font-size: 17px;
+    font-weight: 700;
+}
+
+.lfm .lfm-bulk-file p {
+    margin: 0;
+
+    color: var(--lfm-muted);
+
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.lfm .lfm-bulk-file > small {
+    font-size: 11px;
+}
+
+.lfm .lfm-bulk-file > button {
+    min-height: 40px;
+
+    padding: 9px 15px;
+
+    border: 1px solid var(--lfm-border);
+    border-radius: 8px;
+
+    background: var(--lfm-surface);
+
+    color: var(--lfm-primary);
+
+    font-size: 13px;
+    font-weight: 650;
+}
+
+.lfm .lfm-bulk-file > button:hover:not(:disabled) {
+    border-color: var(--lfm-primary);
+
+    background: var(--lfm-soft);
+}
+
+.lfm .lfm-bulk-file-hint {
+    font-size: 12px;
+    color: var(--lfm-muted);
+}
+
+
+/* ==================================================
+   SELECTED FILE
+================================================== */
+
+.lfm .lfm-selected-file {
+    display: flex;
+    align-items: center;
+
+    width: 100%;
+    min-width: 0;
+    max-width: 350px;
+
+    gap: 12px;
+    padding: 13px;
+
+    border: 1px solid var(--lfm-border);
+    border-radius: 10px;
+
+    background: var(--lfm-surface);
+
+    text-align: left;
+}
+
+.lfm .lfm-selected-file > svg {
+    flex-shrink: 0;
+
+    color: var(--lfm-primary);
+}
+
+.lfm .lfm-selected-file-info {
+    flex: 1;
+
+    min-width: 0;
+
+    display: flex;
+    flex-direction: column;
+
+    gap: 4px;
+}
+
+.lfm .lfm-selected-file-info strong {
+    color: var(--lfm-text);
+
+    font-size: 12px;
+    font-weight: 650;
+
+    overflow-wrap: anywhere;
+}
+
+.lfm .lfm-selected-file-info span {
+    color: var(--lfm-muted);
+
+    font-size: 11px;
+}
+
+.lfm .lfm-selected-file > button {
+    display: grid;
+    place-items: center;
+
+    width: 32px;
+    height: 32px;
+
+    flex-shrink: 0;
+
+    padding: 0;
+
+    border: 1px solid var(--lfm-border);
+    border-radius: 7px;
+
+    background: var(--lfm-surface);
+
+    color: var(--lfm-muted);
+}
+
+.lfm .lfm-selected-file > button:hover:not(:disabled) {
+    background: var(--lfm-soft);
+
+    color: var(--lfm-text);
+}
+
+
+/* ==================================================
+   VALIDATION SUMMARY CARDS
+================================================== */
+
+.lfm .lfm-bulk-summary-grid {
+    display: grid;
+
+    grid-template-columns:
+        repeat(4, minmax(0, 1fr));
+
+    gap: 15px;
+
+    margin-bottom: 24px;
+}
+
+.lfm .lfm-bulk-summary-card {
+    display: flex;
+    flex-direction: column;
+
+    gap: 10px;
+
+    padding: 20px;
+
+    min-width: 0;
+
+    border: 1px solid var(--lfm-border);
+    border-radius: 12px;
+
+    background: var(--lfm-page);
+}
+
+.lfm .lfm-bulk-summary-card > span {
+    color: var(--lfm-muted);
+
+    font-size: 12px;
+    font-weight: 650;
+}
+
+.lfm .lfm-bulk-summary-card > strong {
+    font-size: 30px;
+    font-weight: 750;
+
+    font-variant-numeric: tabular-nums;
+
+    line-height: 1.2;
+}
+
+
+/* ==================================================
+   RESULTS TABLE TOOLBAR
+================================================== */
+
+.lfm .lfm-bulk-table-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+
+    gap: 14px;
+
+    margin: 18px 0;
+}
+
+.lfm .lfm-bulk-status-filter {
+    display: flex;
+    align-items: center;
+
+    gap: 10px;
+}
+
+.lfm .lfm-bulk-status-filter label {
+    color: var(--lfm-muted);
+
+    font-size: 12px;
+    font-weight: 650;
+
+    white-space: nowrap;
+}
+
+.lfm .lfm-bulk-status-filter select {
+    min-width: 150px;
+    min-height: 38px;
+
+    border: 1px solid var(--lfm-border);
+    border-radius: 8px;
+
+    background-color: var(--lfm-surface);
+
+    color: var(--lfm-text);
+
+    font-size: 13px;
+}
+
+
+/* ==================================================
+   VALIDATION AND IMPORT TABLE
+================================================== */
+
+.lfm .lfm-bulk-table-wrapper {
+    width: 100%;
+
+    min-width: 0;
+
+    border: 1px solid var(--lfm-border);
+    border-radius: 12px;
+
+    overflow: hidden;
+}
+
+.lfm .lfm-bulk-table {
+    width: 100%;
+    min-width: 1000px;
+}
+
+.lfm .lfm-bulk-table th,
+.lfm .lfm-bulk-table td {
+    vertical-align: middle;
+}
+
+.lfm .lfm-bulk-table td:nth-child(2) {
+    min-width: 150px;
+    max-width: 250px;
+
+    overflow-wrap: anywhere;
+}
+
+.lfm .lfm-bulk-table td:nth-child(5) {
+    text-align: center;
+}
+
+
+/* ==================================================
+   CATEGORY DETAILS
+================================================== */
+
+.lfm .lfm-bulk-category {
+    display: flex;
+    flex-direction: column;
+
+    gap: 5px;
+
+    min-width: 140px;
+    max-width: 260px;
+
+    overflow-wrap: anywhere;
+}
+
+.lfm .lfm-bulk-category strong {
+    color: var(--lfm-text);
+
+    font-size: 12px;
+    font-weight: 650;
+}
+
+.lfm .lfm-bulk-category small {
+    color: var(--lfm-muted);
+
+    font-size: 11px;
+    line-height: 1.6;
+}
+
+
+/* ==================================================
+   IMAGE STATUS
+================================================== */
+
+.lfm .lfm-bulk-image-info {
+    display: flex;
+    flex-direction: column;
+
+    gap: 6px;
+
+    min-width: 130px;
+    max-width: 220px;
+}
+
+.lfm .lfm-bulk-image-info > span {
+    font-size: 12px;
+
+    overflow-wrap: anywhere;
+}
+
+.lfm .lfm-bulk-image-info > small {
+    font-size: 11px;
+    font-weight: 650;
+}
+
+
+/* ==================================================
+   IMPORT STATUS
+================================================== */
+
+.lfm .lfm-import-status {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    min-width: 75px;
+
+    padding: 5px 10px;
+
+    border: 1px solid currentColor;
+    border-radius: 7px;
+
+    font-size: 11px;
+    font-weight: 700;
+
+    white-space: nowrap;
+}
+
+.lfm .lfm-bulk-message {
+    min-width: 180px;
+    max-width: 300px;
+
+    color: var(--lfm-text);
+
+    font-size: 12px;
+    line-height: 1.7;
+
+    overflow-wrap: anywhere;
+}
+
+
+/* ==================================================
+   WARNINGS
+================================================== */
+
+.lfm .lfm-bulk-warning-list {
+    max-height: 250px;
+
+    overflow-y: auto;
+
+    margin: 12px 0 0;
+    padding-left: 22px;
+
+    font-size: 12px;
+    line-height: 1.8;
+
+    overflow-wrap: anywhere;
+}
+
+.lfm .lfm-bulk-page details > summary {
+    font-size: 13px;
+    font-weight: 650;
+
+    cursor: pointer;
+}
+
+.lfm .lfm-bulk-page .alert {
+    border-radius: 10px;
+}
+
+
+/* ==================================================
+   RESPONSIVE DESIGN
+================================================== */
+
+@media (max-width: 1000px) {
+
+    .lfm .lfm-bulk-summary-grid {
+        grid-template-columns:
+            repeat(2, minmax(0, 1fr));
+    }
+
+}
+
+@media (max-width: 650px) {
+
+    .lfm .lfm-bulk-upload-grid {
+        grid-template-columns:
+            minmax(0, 1fr);
+
+        gap: 15px;
+    }
+
+    .lfm .lfm-bulk-file {
+        min-height: 250px;
+
+        padding: 20px 16px;
+    }
+
+    .lfm .lfm-bulk-download-actions {
+        flex-direction: column;
+
+        align-items: stretch;
+    }
+
+    .lfm .lfm-bulk-summary-grid {
+        gap: 10px;
+    }
+
+    .lfm .lfm-bulk-summary-card {
+        padding: 15px;
+    }
+
+    .lfm .lfm-bulk-summary-card > strong {
+        font-size: 25px;
+    }
+
+    .lfm .lfm-bulk-table-toolbar {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .lfm .lfm-bulk-status-filter {
+        width: 100%;
+    }
+
+    .lfm .lfm-bulk-status-filter select {
+        flex: 1;
+    }
+
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .lfm .lfm-bulk-file {
+        transition: none;
+    }
+
+}

@@ -1,0 +1,127 @@
+/* Shared table search and filter controls */
+
+.lfm .lfm-table-controls {
+    display: flex;
+    align-items: flex-end;
+    flex-wrap: wrap;
+    gap: 15px;
+    padding: 0 22px 22px;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.lfm .lfm-control-field {
+    display: flex;
+    flex: 1 1 155px;
+    flex-direction: column;
+    gap: 7px;
+    min-width: 0;
+}
+
+.lfm .lfm-control-search {
+    flex: 2 1 260px;
+}
+
+.lfm .lfm-control-field label {
+    margin: 0;
+    color: var(--lfm-text);
+    font-size: 12px;
+    font-weight: 650;
+}
+
+.lfm .lfm-control-field .lfm-search {
+    width: 100%;
+    max-width: none;
+}
+
+.lfm .lfm-control-field select {
+    width: 100%;
+    min-height: 44px;
+    padding-left: 12px;
+    border: 1px solid var(--lfm-border);
+    border-radius: 9px;
+    background-color: var(--lfm-surface);
+    color: var(--lfm-text);
+    font-size: 13px;
+}
+
+.lfm .lfm-control-field select:focus {
+    border-color: var(--lfm-primary);
+    box-shadow: 0 0 0 3px
+        color-mix(
+            in srgb,
+            var(--lfm-primary) 12%,
+            transparent
+        );
+}
+
+.lfm .lfm-control-reset {
+    flex: 0 0 auto;
+}
+
+.lfm .lfm-control-reset button {
+    min-height: 44px;
+    border-color: var(--lfm-border);
+    border-radius: 9px;
+    font-size: 13px;
+}
+
+/* Sortable table headings */
+
+.lfm .lfm-sort-heading {
+    display: inline-flex;
+    align-items: center;
+    justify-content: inherit;
+    gap: 7px;
+    padding: 0;
+    border: none;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-align: inherit;
+    cursor: pointer;
+}
+
+.lfm .lfm-sort-heading svg {
+    flex-shrink: 0;
+    opacity: 0.55;
+}
+
+.lfm .lfm-sort-heading:hover,
+.lfm .lfm-sort-active {
+    color: var(--lfm-primary);
+}
+
+.lfm .lfm-sort-active svg {
+    opacity: 1;
+}
+
+.lfm .lfm-sort-heading:focus-visible {
+    outline: 2px solid var(--lfm-primary);
+    outline-offset: 5px;
+    border-radius: 3px;
+}
+
+/* Responsive filters */
+
+@media (max-width: 650px) {
+
+    .lfm .lfm-table-controls {
+        gap: 12px;
+        padding: 0 15px 15px;
+    }
+
+    .lfm .lfm-control-field,
+    .lfm .lfm-control-search {
+        flex: 1 1 100%;
+    }
+
+    .lfm .lfm-control-reset {
+        width: 100%;
+    }
+
+    .lfm .lfm-control-reset button {
+        width: 100%;
+        justify-content: center;
+    }
+}

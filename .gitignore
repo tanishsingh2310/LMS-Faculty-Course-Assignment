@@ -1,0 +1,40 @@
+# Node dependencies
+node_modules/
+
+# Generated production assets
+/build/
+
+# Generated development preview assets
+/react/preview/preview.js
+/react/preview/preview.css
+/react/preview/*.map
+
+# IDE settings
+.vscode/
+.idea/
+
+# Environment and confidential configuration
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Logs
+*.log
+npm-debug.log*
+
+# Operating system files
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Installation archives and backups
+*.zip
+*.bak
+*.sql
+*.sql.gz
+
+# Temporary files
+*.tmp
+*.temp

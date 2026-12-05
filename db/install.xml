@@ -1,0 +1,202 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+
+<XMLDB PATH="local/facultymanager/db"
+       VERSION="2026120405"
+       COMMENT="Faculty &amp; Course Assignment database schema"
+       xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xsi:noNamespaceSchemaLocation="../../../lib/xmldb/xmldb.xsd">
+
+    <TABLES>
+
+        <TABLE NAME="local_fm_catalogue"
+               COMMENT="Reusable virtual course definitions">
+
+            <FIELDS>
+                <FIELD NAME="id" TYPE="int" LENGTH="10"
+                       NOTNULL="true" SEQUENCE="true"/>
+
+                <FIELD NAME="categoryid" TYPE="int" LENGTH="10"
+                       NOTNULL="true" SEQUENCE="false"/>
+
+                <FIELD NAME="fullname" TYPE="char" LENGTH="254"
+                       NOTNULL="true" SEQUENCE="false"/>
+
+                <FIELD NAME="overview" TYPE="text"
+                       NOTNULL="true" SEQUENCE="false"/>
+
+                <FIELD NAME="namekey" TYPE="char" LENGTH="64"
+                       NOTNULL="true" SEQUENCE="false"/>
+
+                <FIELD NAME="active" TYPE="int" LENGTH="1"
+                       NOTNULL="true" DEFAULT="1" SEQUENCE="false"/>
+
+                <FIELD NAME="everassigned" TYPE="int" LENGTH="1" NOTNULL="true" DEFAULT="0" SEQUENCE="false"/>
+
+                <FIELD NAME="createdby" TYPE="int" LENGTH="10"
+                       NOTNULL="true" DEFAULT="0" SEQUENCE="false"/>
+
+                <FIELD NAME="timecreated" TYPE="int" LENGTH="10"
+                       NOTNULL="true" SEQUENCE="false"/>
+
+                <FIELD NAME="timemodified" TYPE="int" LENGTH="10"
+                       NOTNULL="true" SEQUENCE="false"/>
+            </FIELDS>
+
+            <KEYS>
+                <KEY NAME="primary" TYPE="primary" FIELDS="id"/>
+            </KEYS>
+
+            <INDEXES>
+                <INDEX NAME="category_name"
+                       UNIQUE="true"
+                       FIELDS="categoryid, namekey"/>
+
+                <INDEX NAME="active"
+                       UNIQUE="false"
+                       FIELDS="active"/>
+            </INDEXES>
+
+        </TABLE>
+
+        <TABLE NAME="local_fm_assignment"
+               COMMENT="Generated instructor course relationships">
+
+            <FIELDS>
+                <FIELD NAME="id" TYPE="int" LENGTH="10"
+                       NOTNULL="true" SEQUENCE="true"/>
+
+                <FIELD NAME="catalogueid" TYPE="int" LENGTH="10"
+                       NOTNULL="true" SEQUENCE="false"/>
+
+                <FIELD NAME="userid" TYPE="int" LENGTH="10"
+                       NOTNULL="true" SEQUENCE="false"/>
+
+                <FIELD NAME="courseid" TYPE="int" LENGTH="10"
+                       NOTNULL="true" SEQUENCE="false"/>
+
+                <FIELD NAME="categoryid" TYPE="int" LENGTH="10"
+                       NOTNULL="true" SEQUENCE="false"/>
+
+                <FIELD NAME="roleid" TYPE="int" LENGTH="10"
+                       NOTNULL="true" SEQUENCE="false"/>
+
+                <FIELD NAME="stafftype" TYPE="char" LENGTH="20"
+                       NOTNULL="true" SEQUENCE="false"/>
+
+                <FIELD NAME="fullname" TYPE="char" LENGTH="254"
+                       NOTNULL="true" SEQUENCE="false"/>
+
+                <FIELD NAME="shortname" TYPE="char" LENGTH="255"
+                       NOTNULL="true" SEQUENCE="false"/>
+
+                <FIELD NAME="instructorname" TYPE="char" LENGTH="255"
+                       NOTNULL="true" SEQUENCE="false"/>
+
+                <FIELD NAME="overview" TYPE="text"
+                       NOTNULL="true" SEQUENCE="false"/>
+
+                <FIELD NAME="active" TYPE="int" LENGTH="1" NOTNULL="true" DEFAULT="1" SEQUENCE="false"/>
+                <FIELD NAME="origin" TYPE="char" LENGTH="20" NOTNULL="true" DEFAULT="generated" SEQUENCE="false"/>
+                <FIELD NAME="enrolid" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false"/>
+                <FIELD NAME="userenrolid" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false"/>
+                <FIELD NAME="assignedby" TYPE="int" LENGTH="10"
+                       NOTNULL="true" DEFAULT="0" SEQUENCE="false"/>
+
+                <FIELD NAME="timecreated" TYPE="int" LENGTH="10"
+                       NOTNULL="true" SEQUENCE="false"/>
+            </FIELDS>
+
+            <KEYS>
+                <KEY NAME="primary"
+                     TYPE="primary"
+                     FIELDS="id"/>
+
+                <KEY NAME="catalogue"
+                     TYPE="foreign"
+                     FIELDS="catalogueid"
+                     REFTABLE="local_fm_catalogue"
+                     REFFIELDS="id"/>
+            </KEYS>
+
+            <INDEXES>
+                <INDEX NAME="catalogue_user"
+                       UNIQUE="true"
+                       FIELDS="catalogueid, userid"/>
+
+                <INDEX NAME="actual_course_user"
+                       UNIQUE="true"
+                       FIELDS="courseid, userid"/>
+
+                <INDEX NAME="userid"
+                       UNIQUE="false"
+                       FIELDS="userid"/>
+
+                <INDEX NAME="assignedby"
+                       UNIQUE="false"
+                       FIELDS="assignedby"/>
+            </INDEXES>
+
+        </TABLE>
+
+        <TABLE NAME="local_fm_history" COMMENT="Assignment lifecycle events">
+            <FIELDS>
+                <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true"/>
+                <FIELD NAME="assignmentid" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false"/>
+                <FIELD NAME="action" TYPE="char" LENGTH="20" NOTNULL="true" SEQUENCE="false"/>
+                <FIELD NAME="actorid" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false"/>
+                <FIELD NAME="timecreated" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false"/>
+            </FIELDS>
+            <KEYS>
+                <KEY NAME="primary" TYPE="primary" FIELDS="id"/>
+                <KEY NAME="assignment" TYPE="foreign" FIELDS="assignmentid" REFTABLE="local_fm_assignment" REFFIELDS="id"/>
+            </KEYS>
+            <INDEXES>
+                <INDEX NAME="actorid" UNIQUE="false" FIELDS="actorid"/>
+            </INDEXES>
+        </TABLE>
+        <TABLE NAME="local_fm_rollover" COMMENT="Academic-year rollover records">
+            <FIELDS>
+                <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true"/>
+                <FIELD NAME="sourceyear" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false"/>
+                <FIELD NAME="targetyear" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false"/>
+                <FIELD NAME="sourcename" TYPE="char" LENGTH="255" NOTNULL="true" SEQUENCE="false"/>
+                <FIELD NAME="targetname" TYPE="char" LENGTH="255" NOTNULL="true" SEQUENCE="false"/>
+                <FIELD NAME="startyear" TYPE="int" LENGTH="4" NOTNULL="true" SEQUENCE="false"/>
+                <FIELD NAME="closedyears" TYPE="text" NOTNULL="true" SEQUENCE="false"/>
+                <FIELD NAME="status" TYPE="char" LENGTH="20" NOTNULL="true" SEQUENCE="false"/>
+                <FIELD NAME="timecreated" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false"/>
+                <FIELD NAME="timemodified" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false"/>
+            </FIELDS>
+            <KEYS>
+                <KEY NAME="primary" TYPE="primary" FIELDS="id"/>
+            </KEYS>
+            <INDEXES>
+                <INDEX NAME="targetyear" UNIQUE="true" FIELDS="targetyear"/>
+                <INDEX NAME="startyear" UNIQUE="true" FIELDS="startyear"/>
+            </INDEXES>
+        </TABLE>
+        <TABLE NAME="local_fm_rollitem" COMMENT="Academic-year rollover records">
+            <FIELDS>
+                <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true"/>
+                <FIELD NAME="runid" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false"/>
+                <FIELD NAME="sourceid" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false"/>
+                <FIELD NAME="fullname" TYPE="char" LENGTH="254" NOTNULL="true" SEQUENCE="false"/>
+                <FIELD NAME="sourcepath" TYPE="text" NOTNULL="true" SEQUENCE="false"/>
+                <FIELD NAME="targetpath" TYPE="text" NOTNULL="true" SEQUENCE="false"/>
+                <FIELD NAME="targetid" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false"/>
+                <FIELD NAME="status" TYPE="char" LENGTH="20" NOTNULL="true" SEQUENCE="false"/>
+                <FIELD NAME="message" TYPE="text" NOTNULL="true" SEQUENCE="false"/>
+                <FIELD NAME="timemodified" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false"/>
+            </FIELDS>
+            <KEYS>
+                <KEY NAME="primary" TYPE="primary" FIELDS="id"/>
+                <KEY NAME="rollover" TYPE="foreign" FIELDS="runid" REFTABLE="local_fm_rollover" REFFIELDS="id"/>
+            </KEYS>
+            <INDEXES>
+                <INDEX NAME="run_source" UNIQUE="true" FIELDS="runid, sourceid"/>
+                <INDEX NAME="run_status" UNIQUE="false" FIELDS="runid, status"/>
+            </INDEXES>
+        </TABLE>
+    </TABLES>
+
+</XMLDB>
