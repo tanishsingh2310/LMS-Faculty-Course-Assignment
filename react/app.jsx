@@ -202,7 +202,7 @@ export function App({ api }) {
     }
 
 
-    // Create virtual course.
+    // Create course catalogue entry.
 
     else if (path === '/courses/create') {
 
@@ -252,7 +252,7 @@ export function App({ api }) {
         content = <ExistingCourseImport key={route} api={api} {...catalogueFilters} />;
     }
 
-    // Edit virtual course.
+    // Edit course catalogue entry.
 
     else if (editCourseRoute) {
 

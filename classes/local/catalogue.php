@@ -84,7 +84,7 @@ final class catalogue {
         $course = $DB->get_record(self::TABLE, ['id' => $id]);
 
         if (!$course) {
-            access::fail('Virtual course not found.');
+            access::fail('Course catalogue entry not found.');
         }
 
         return $course;
@@ -131,10 +131,9 @@ final class catalogue {
 
         $scope = academic::scope((int) $course->categoryid);
 
-        $count ??= (int) $DB->count_records(
-            self::ASSIGNMENTS,
-            ['catalogueid' => $course->id, 'active' => 1]
-        );
+        $count ??= (int)$DB->count_records_sql(
+            "SELECT COUNT(a.id) FROM {local_fm_assignment} a JOIN {course} c ON c.id = a.courseid
+              WHERE a.catalogueid = :id AND a.active = 1", ['id' => $course->id]);
 
         return [
             'id' => (int) $course->id,
@@ -144,7 +143,7 @@ final class catalogue {
             'active' => (bool) $course->active,
             'imageurl' => images::url($course, $publicslug),
             'assignmentcount' => $count,
-            'candelete' => $scope['cataloguewritable'] && !(int) $course->everassigned && !$DB->record_exists(self::ASSIGNMENTS, ['catalogueid' => $course->id]),
+            'candelete' => $scope['cataloguewritable'] && $count === 0,
             'timecreated' => (int) $course->timecreated,
             'timemodified' => (int) $course->timemodified,
         ] + $scope;
@@ -224,10 +223,10 @@ final class catalogue {
             );
 
             $counts = $DB->get_records_sql_menu(
-                "SELECT catalogueid, COUNT(id)
-                   FROM {local_fm_assignment}
-                  WHERE catalogueid $countsql AND active = 1
-               GROUP BY catalogueid",
+                "SELECT a.catalogueid, COUNT(a.id)
+                   FROM {local_fm_assignment} a JOIN {course} c ON c.id = a.courseid
+                  WHERE a.catalogueid $countsql AND a.active = 1
+               GROUP BY a.catalogueid",
                 $countparams
             );
         }
@@ -293,14 +292,14 @@ final class catalogue {
             if ($existing) {
                 rollover::require_catalogue((int)$existing->categoryid);
                 if (academic::scope((int)$existing->categoryid)['yearid'] !== $yearid) {
-                    access::fail('Virtual courses cannot be moved between academic years.');
+                    access::fail('Course catalogue entries cannot be moved between academic years.');
                 }
             }
 
             if (self::duplicate($categoryid, $fullname, $id)) {
 
                 access::fail(
-                    'A virtual course with this name already exists '
+                    'A course catalogue entry with this name already exists '
                     . 'in the selected category. Check archived courses.'
                 );
             }
@@ -407,9 +406,29 @@ final class catalogue {
         try {
             $course = self::require_course($id);
             rollover::require_catalogue((int)$course->categoryid);
-            if ($course->everassigned || $DB->record_exists(self::ASSIGNMENTS, ['catalogueid' => $id])) {
-                access::fail('This virtual course has assignment history. Archive it instead.');
+            lifecycle::prune_missing($id);
+
+            $rows = $DB->get_records(
+                self::ASSIGNMENTS,
+                ['catalogueid' => $id]
+            );
+
+            foreach ($rows as $row) {
+                if ($row->active) {
+                    access::fail('Unassign all instructors before deleting this catalogue entry.');
+                }
+
+                lifecycle::deletable_course($row);
             }
+
+            foreach ($rows as $row) {
+                lifecycle::delete_generated($row);
+            }
+
+            if ($DB->record_exists(self::ASSIGNMENTS, ['catalogueid' => $id])) {
+                access::fail('Some course relationships remain. Reload the catalogue and review them.');
+            }
+
             $transaction = $DB->start_delegated_transaction();
             try {
                 get_file_storage()->delete_area_files(\context_system::instance()->id,
@@ -429,14 +448,12 @@ final class catalogue {
 
         global $DB;
 
-        return array_values(array_map(
-            'intval',
-            $DB->get_fieldset_select(
-                self::ASSIGNMENTS,
-                'catalogueid',
-                'userid = :userid AND active = 1',
-                ['userid' => $userid]
-            )
+        return array_map('intval', $DB->get_fieldset_sql(
+            "SELECT a.catalogueid
+               FROM {local_fm_assignment} a
+               JOIN {course} c ON c.id = a.courseid
+              WHERE a.userid = :userid AND a.active = 1",
+            ['userid' => $userid]
         ));
     }
 
@@ -482,7 +499,7 @@ final class catalogue {
                     c.id AS existingcourseid
                FROM {local_fm_assignment} a
           LEFT JOIN {user} u ON u.id = a.userid
-          LEFT JOIN {course} c ON c.id = a.courseid
+               JOIN {course} c ON c.id = a.courseid
               WHERE a.catalogueid = :catalogueid
            ORDER BY a.timecreated ASC, a.id ASC",
             ['catalogueid' => $id]

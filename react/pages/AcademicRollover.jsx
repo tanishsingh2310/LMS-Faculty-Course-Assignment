@@ -68,7 +68,7 @@ export default function AcademicRollover({api,initialYearId='',initialSemesterId
         <div><button type="button" className="btn btn-outline-secondary" disabled={busy} onClick={()=>navigate(backPath)}>Back to Course Catalogue</button></div>
     </div>
     {dialog&&<ActionDialog title={dialog.type==='retry'?'Confirm Rollover Retry':dialog.type==='process'?'Confirm Next Copy Batch':dialog.type==='done'?'Rollover Updated':'Unable to Complete Request'} onClose={()=>{setDialog(null);setError('');}} onConfirm={dialog.type==='retry'?()=>request('rolloverretry',{runid:Number(viewed.id)},'retry'):dialog.type==='process'?()=>request('rolloverprocess',{},'process'):undefined} confirmLabel={dialog.type==='process'?'Confirm Copy':'Confirm Retry'} busy={busy} error={error}>
-        {dialog.type==='retry'?<p>Retry unresolved records and check for newly registered source courses. Successfully copied or previously existing destinations will not be recreated or overwritten.</p>:dialog.type==='process'?<p>Process up to 50 queued virtual courses now? Existing destination courses will remain unchanged.</p>:<p>{dialog.message}</p>}
+        {dialog.type==='retry'?<p>Retry unresolved records and check for newly registered source courses. Successfully copied or previously existing destinations will not be recreated or overwritten.</p>:dialog.type==='process'?<p>Process up to 50 queued course catalogue entries now? Existing destination courses will remain unchanged.</p>:<p>{dialog.message}</p>}
     </ActionDialog>}
     </>;
 }

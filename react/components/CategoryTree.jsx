@@ -402,7 +402,7 @@ export default function CategoryTree({
 
                 <p className="text-muted mb-0">
 
-                    No virtual courses have been created
+                    No course catalogue entries have been created
 
                     for this semester.
 

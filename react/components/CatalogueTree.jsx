@@ -204,7 +204,7 @@ function CourseRow({
 
                 <button type="button" className="btn btn-outline-danger btn-sm lfm-inline-button"
                     disabled={disabled || course.cataloguewritable !== true || course.candelete !== true || !onDelete}
-                    title={course.candelete ? 'Delete virtual course' : 'Assignment history exists. Archive instead.'}
+                    title={course.candelete ? 'Delete course catalogue entry' : 'Unassign all instructors or check academic-year restrictions.'}
                     onClick={() => onDelete(course)}>
                     <Trash2 size={15} /> Delete
                 </button>
@@ -379,7 +379,7 @@ export default function CatalogueTree({
 
                 <h3 className="h5">
 
-                    No virtual courses found
+                    No course catalogue entries found
 
                 </h3>
 

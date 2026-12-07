@@ -1,7 +1,7 @@
 // Temporary data for local development only.
 // This file will not be included in the production bundle.
 
-import { roleSingular } from '../utils/roleLabels';
+import { roleSingular } from '../utils/roleLabels.js';
 
 
 const staff = [

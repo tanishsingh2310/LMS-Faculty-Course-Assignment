@@ -7,11 +7,13 @@ import {
 
 
 // ==================================================
-// ACADEMIC YEARS AND SEMESTERS
-// Temporary preview data only.
+// PREVIEW ACADEMIC CONFIGURATION
 // ==================================================
 
+const PREVIEW_CURRENT_SEMESTER = 'Odd Sem';
+
 const academicYears = [
+
     {
         id: 10,
         name: 'Academic Year 2026-2027',
@@ -20,6 +22,7 @@ const academicYears = [
             { id: 12, name: 'Even Sem' }
         ]
     },
+
     {
         id: 20,
         name: 'Academic Year 2025-2026',
@@ -27,33 +30,181 @@ const academicYears = [
             { id: 21, name: 'Odd Sem' },
             { id: 22, name: 'Even Sem' }
         ]
+    },
+
+    {
+        id: 30,
+        name: 'Academic Year 2027-2028',
+        semesters: [
+            { id: 31, name: 'Odd Sem' },
+            { id: 32, name: 'Even Sem' }
+        ]
+    },
+
+    {
+        id: 40,
+        name: 'Academic Year 2028-2029',
+        semesters: [
+            { id: 41, name: 'Odd Sem' },
+            { id: 42, name: 'Even Sem' }
+        ]
     }
+
 ];
 
 let currentYearId = 10;
-const rolloverRuns = [];
-const rolloverImage = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAJCAIAAAC0SDtlAAAAF0lEQVR4nGN89voTAymAiSTVoxpopQEAzc8C1fHIh28AAAAASUVORK5CYII=';
-academicYears.push({id:30,name:'Academic Year 2027-2028',semesters:[{id:31,name:'Odd Sem'},{id:32,name:'Even Sem'}]},{id:40,name:'Academic Year 2028-2029',semesters:[{id:41,name:'Odd Sem'},{id:42,name:'Even Sem'}]});
-function yearState(year) {
-    const rank = Number(year.name.match(/\d{4}/)?.[0]);
-    const currentRank = Number(academicYears.find(y=>y.id===currentYearId).name.match(/\d{4}/)[0]);
-    const status = rank < currentRank ? 'locked' : year.id === currentYearId ? 'current' : 'upcoming';
-    return {...year,startyear:rank,status,validyear:true,closed:rolloverRuns.length>0&&status==='locked',cataloguewritable:status!=='locked',assignmentwritable:status==='current'};
-}
-function academicState() { return {currentyearid:currentYearId,years:academicYears.map(yearState),canactivate:true,activationrank:yearState(academicYears.find(y=>y.id===currentYearId)).startyear}; }
-function requireWritable(categoryid) { if (!getCategoryScope(categoryid).cataloguewritable) throw new Error('This academic year is read-only. Catalogue changes are not permitted.'); }
-function requireCurrent(yearid) { if(Number(yearid)!==currentYearId) throw new Error('Assignments and unassignments are permitted only in the current academic year.'); }
 
+const rolloverRuns = [];
+
+const rolloverImage =
+    'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAJCAIAAAC0SDtlAAAAF0lEQVR4nGN89voTAymAiSTVoxpopQEAzc8C1fHIh28AAAAASUVORK5CYII=';
+
+
+function yearState(year) {
+
+    const rank = Number(
+        year.name.match(/\d{4}/)?.[0]
+    );
+
+    const currentRank = Number(
+
+        academicYears.find(
+            y => y.id === currentYearId
+        ).name.match(/\d{4}/)[0]
+
+    );
+
+    const status = rank < currentRank
+
+        ? 'locked'
+
+        : year.id === currentYearId
+
+            ? 'current'
+
+            : 'upcoming';
+
+    return {
+
+        ...year,
+
+        startyear: rank,
+
+        status,
+
+        validyear: true,
+
+        closed:
+            rolloverRuns.length > 0
+            && status === 'locked',
+
+        cataloguewritable:
+            status !== 'locked',
+
+        assignmentwritable:
+            status === 'current'
+
+    };
+
+}
+
+
+function academicState() {
+
+    const currentYear = academicYears.find(
+
+        year => year.id === currentYearId
+
+    );
+
+    const currentSemester = currentYear?.semesters.find(
+
+        semester =>
+            semester.name === PREVIEW_CURRENT_SEMESTER
+
+    );
+
+    const currentSemesterId =
+        currentSemester?.id || 0;
+
+    return {
+
+        currentyearid: currentYearId,
+
+        currentsemesterid: currentSemesterId,
+
+        currentsemestername:
+            currentSemester?.name || '',
+
+        years: academicYears.map(year => ({
+
+            ...yearState(year),
+
+            semesters: year.semesters.map(semester => ({
+
+                ...semester,
+
+                iscurrent:
+                    semester.id === currentSemesterId
+
+            }))
+
+        })),
+
+        canactivate: true,
+
+        activationrank:
+            yearState(currentYear).startyear
+
+    };
+
+}
+
+
+function requireWritable(categoryid) {
+
+    if (!getCategoryScope(categoryid).cataloguewritable) {
+
+        throw new Error(
+
+            'This academic year is read-only. '
+            + 'Catalogue changes are not permitted.'
+
+        );
+
+    }
+
+}
+
+
+function requireCurrent(yearid) {
+
+    if (Number(yearid) !== currentYearId) {
+
+        throw new Error(
+
+            'Assignments and unassignments are permitted '
+            + 'only in the current academic year.'
+
+        );
+
+    }
+
+}
 
 
 // ==================================================
-// MOODLE CATEGORY SIMULATION
+// PREVIEW CATEGORY HIERARCHY
 // ==================================================
 
 const categories = [
+
     { id: 11, parent: 10, name: 'Odd Sem' },
+
     { id: 12, parent: 10, name: 'Even Sem' },
+
     { id: 21, parent: 20, name: 'Odd Sem' },
+
     { id: 22, parent: 20, name: 'Even Sem' },
 
     {
@@ -61,79 +212,145 @@ const categories = [
         parent: 11,
         name: 'School of Engineering'
     },
+
     {
         id: 112,
         parent: 111,
         name: 'Computer Science'
     },
+
     {
         id: 113,
         parent: 112,
         name: 'Semester 3'
     },
+
     {
         id: 114,
         parent: 112,
         name: 'Semester 5'
     },
+
     {
         id: 115,
         parent: 111,
         name: 'Information Technology'
     },
+
     {
         id: 116,
         parent: 11,
         name: 'School of Science'
     },
+
     {
         id: 117,
         parent: 116,
         name: 'Mathematics'
     },
+
     {
         id: 121,
         parent: 12,
         name: 'School of Engineering'
     },
+
     {
         id: 122,
         parent: 121,
         name: 'Computer Science'
     },
+
     {
         id: 211,
         parent: 21,
         name: 'School of Engineering'
     },
+
     {
         id: 221,
         parent: 22,
         name: 'School of Science'
     }
+
 ];
 
 
+const fixtureCategories = [...categories];
+
+
+for (const [yearid, odd, even, offset] of [
+
+    [30, 31, 32, 300],
+
+    [40, 41, 42, 600]
+
+]) {
+
+    const nextCategoryIds = new Map([
+
+        [10, yearid],
+
+        [11, odd],
+
+        [12, even]
+
+    ]);
+
+    for (const category of fixtureCategories) {
+
+        if (
+            category.id === 11
+            || category.id === 12
+        ) {
+            continue;
+        }
+
+        if (nextCategoryIds.has(category.parent)) {
+
+            const id = category.id + offset;
+
+            nextCategoryIds.set(category.id, id);
+
+            categories.push({
+
+                ...category,
+
+                id,
+
+                parent: nextCategoryIds.get(
+                    category.parent
+                )
+
+            });
+
+        }
+
+    }
+
+    categories.push(
+
+        {
+            id: odd,
+            parent: yearid,
+            name: 'Odd Sem'
+        },
+
+        {
+            id: even,
+            parent: yearid,
+            name: 'Even Sem'
+        }
+
+    );
+
+}
+
+
 // ==================================================
-// VIRTUAL COURSE CATALOGUE
-//
-// Each record now contains:
-// id, categoryid, fullname, overview and image.
+// COURSE CATALOGUE PREVIEW RECORDS
 // ==================================================
 
-// Future academic year fixture: independent IDs and matching category paths.
-const fixtureCategories = [...categories];
-for (const [yearid,odd,even,offset] of [[30,31,32,300],[40,41,42,600]]) {
-    const nextCategoryIds = new Map([[10,yearid],[11,odd],[12,even]]);
-    for (const category of fixtureCategories) {
-        if (category.id===11 || category.id===12) continue;
-        if(nextCategoryIds.has(category.parent)) {
-            const id=category.id+offset; nextCategoryIds.set(category.id,id);
-            categories.push({...category,id,parent:nextCategoryIds.get(category.parent)});
-        }
-    }
-    categories.push({id:odd,parent:yearid,name:'Odd Sem'},{id:even,parent:yearid,name:'Even Sem'});
-}
 const seedCourses = [
 
     [
@@ -261,39 +478,66 @@ const seedCourses = [
 
 
 const catalogue = seedCourses.map(
+
     ([id, categoryid, fullname, overview]) => ({
+
         id,
+
         categoryid,
+
         fullname,
+
         overview,
+
         imageurl: rolloverImage,
+
         active: true,
+
         timecreated: Date.now(),
+
         timemodified: Date.now()
+
     })
+
 );
+
 
 let nextCatalogueId = 4002;
 
 
 // ==================================================
-// INSTRUCTOR ASSIGNMENTS
+// EXISTING PREVIEW ASSIGNMENT
 // ==================================================
 
 const assignments = new Map();
-
-
-// Existing assignment for preview testing.
 
 const seededCourse = catalogue.find(
     course => course.id === 1004
 );
 
+
 assignments.set('1004:301', {
+
     assignmentid: 5001,
+
     assignmentstatus: 'active',
+
+    origin: 'generated',
+
     canunassign: true,
-    history: [{ action: 'assigned', actor: 'Preview administrator', timecreated: Math.floor(Date.now()/1000) }],
+
+    history: [
+
+        {
+            action: 'assigned',
+
+            actor: 'Preview administrator',
+
+            timecreated:
+                Math.floor(Date.now() / 1000)
+        }
+
+    ],
 
     catalogueid: 1004,
 
@@ -317,8 +561,11 @@ assignments.set('1004:301', {
     imageurl: seededCourse.imageurl,
 
     summary: generateCourseSummary(
+
         'Vikram Kulkarni',
+
         seededCourse.overview
+
     ),
 
     summaryformat: 'html',
@@ -327,44 +574,61 @@ assignments.set('1004:301', {
 
 });
 
+
 let nextCourseId = 5002;
 
 const additionalCounts = new Map();
 
 
 // ==================================================
-// CATEGORY HELPERS
+// ACADEMIC AND CATEGORY HELPERS
 // ==================================================
 
 function getScope(yearid, semesterid) {
 
     const year = academicYears.find(
+
         item => item.id === Number(yearid)
+
     );
 
     const semester = year?.semesters.find(
+
         item => item.id === Number(semesterid)
+
     );
 
     if (!year || !semester) {
-        throw new Error('Invalid academic selection.');
+
+        throw new Error(
+            'Invalid academic selection.'
+        );
+
     }
 
     return { year, semester };
+
 }
 
 
 function getCategory(categoryid) {
 
     const category = categories.find(
+
         item => item.id === Number(categoryid)
+
     );
 
     if (!category) {
-        throw new Error('Course category not found.');
+
+        throw new Error(
+            'Course category not found.'
+        );
+
     }
 
     return category;
+
 }
 
 
@@ -379,11 +643,15 @@ function getCategoryPath(categoryid) {
         path.unshift(category);
 
         category = categories.find(
+
             item => item.id === category.parent
+
         );
+
     }
 
     return path;
+
 }
 
 
@@ -394,19 +662,29 @@ function getCategoryScope(categoryid) {
     const semesterid = path[0].id;
 
     const year = academicYears.find(
+
         item => item.semesters.some(
+
             semester => semester.id === semesterid
+
         )
+
     );
 
     if (!year) {
+
         throw new Error(
+
             'Category does not belong to an academic semester.'
+
         );
+
     }
 
     const semester = year.semesters.find(
+
         item => item.id === semesterid
+
     );
 
     return {
@@ -419,14 +697,20 @@ function getCategoryScope(categoryid) {
 
         semestername: semester.name,
 
-        yearstatus: yearState(year).status,
-        cataloguewritable: yearState(year).cataloguewritable,
-        assignmentwritable: yearState(year).assignmentwritable,
-        categorypath: path.map(
-            item => item.name
-        ).join(' / ')
+        yearstatus:
+            yearState(year).status,
+
+        cataloguewritable:
+            yearState(year).cataloguewritable,
+
+        assignmentwritable:
+            yearState(year).assignmentwritable,
+
+        categorypath:
+            path.map(item => item.name).join(' / ')
 
     };
+
 }
 
 
@@ -435,7 +719,9 @@ function getDescendantCategories(categoryid) {
     const category = getCategory(categoryid);
 
     const children = categories.filter(
+
         item => item.parent === category.id
+
     );
 
     return [
@@ -443,36 +729,45 @@ function getDescendantCategories(categoryid) {
         category,
 
         ...children.flatMap(
+
             child => getDescendantCategories(child.id)
+
         )
 
     ];
+
 }
 
-
-// ==================================================
-// CATALOGUE HELPERS
-// ==================================================
 
 function findCourse(id) {
 
     const course = catalogue.find(
+
         item => item.id === Number(id)
+
     );
 
     if (!course) {
-        throw new Error('Virtual course not found.');
+
+        throw new Error(
+            'Course catalogue entry not found.'
+        );
+
     }
 
     return course;
+
 }
 
 
 function getCourseAssignments(catalogueid) {
 
     return [...assignments.values()].filter(
+
         item => item.catalogueid === Number(catalogueid)
+
     );
+
 }
 
 
@@ -485,14 +780,34 @@ function courseDetails(course) {
         ...getCategoryScope(course.categoryid),
 
         assignmentcount:
-            getCourseAssignments(course.id).filter(a => a.assignmentstatus !== 'unassigned').length,
-        candelete: getCategoryScope(course.categoryid).cataloguewritable && getCourseAssignments(course.id).length === 0
+
+            getCourseAssignments(course.id).filter(
+
+                assignment =>
+                    assignment.assignmentstatus === 'active'
+
+            ).length,
+
+        candelete:
+
+            getCategoryScope(course.categoryid).cataloguewritable
+
+            && !getCourseAssignments(course.id).some(
+
+                assignment =>
+                    assignment.assignmentstatus === 'active'
+
+            )
 
     };
+
 }
 
 
-function buildCategoryNode(category, includeArchived) {
+function buildCategoryNode(
+    category,
+    includeArchived
+) {
 
     return {
 
@@ -501,6 +816,7 @@ function buildCategoryNode(category, includeArchived) {
         name: category.name,
 
         courses: catalogue
+
             .filter(course =>
 
                 course.categoryid === category.id
@@ -508,29 +824,49 @@ function buildCategoryNode(category, includeArchived) {
                 && (includeArchived || course.active)
 
             )
+
             .map(courseDetails)
+
             .sort((a, b) =>
+
                 a.fullname.localeCompare(b.fullname)
+
             ),
 
         children: categories
-            .filter(item => item.parent === category.id)
+
+            .filter(
+                item => item.parent === category.id
+            )
+
             .map(child =>
-                buildCategoryNode(child, includeArchived)
+
+                buildCategoryNode(
+                    child,
+                    includeArchived
+                )
+
             )
 
     };
+
 }
 
 
 function getCategoryTree(
+
     semesterid,
+
     includeArchived = false
+
 ) {
 
     const root = buildCategoryNode(
+
         getCategory(semesterid),
+
         includeArchived
+
     );
 
     return root.courses.length > 0
@@ -538,6 +874,7 @@ function getCategoryTree(
         ? [root]
 
         : root.children;
+
 }
 
 
@@ -550,22 +887,24 @@ function flattenCourses(nodes) {
         ...flattenCourses(node.children || [])
 
     ]);
+
 }
 
-
-// ==================================================
-// STAFF HELPERS
-// ==================================================
 
 function getAssignedIds(userid) {
 
     return [...assignments.values()]
 
-        .filter(
-            item => item.userid === Number(userid) && item.assignmentstatus !== 'unassigned'
+        .filter(item =>
+
+            item.userid === Number(userid)
+
+            && item.assignmentstatus === 'active'
+
         )
 
         .map(item => item.catalogueid);
+
 }
 
 
@@ -573,144 +912,239 @@ function getCourseCount(user) {
 
     return Number(user.coursecount || 0)
 
-        + (additionalCounts.get(Number(user.id)) || 0);
+        + (
+            additionalCounts.get(Number(user.id))
+            || 0
+        );
+
 }
 
 
 // ==================================================
-// PNG IMAGE VALIDATION
+// IMAGE VALIDATION
 // ==================================================
 
 async function readPngImage(file) {
 
     if (!(file instanceof File)) {
-        throw new Error('Select a course image.');
+
+        throw new Error(
+            'Select a course image.'
+        );
+
     }
 
     if (!file.name.toLowerCase().endsWith('.png')) {
-        throw new Error('Only PNG images are supported.');
+
+        throw new Error(
+            'Only PNG images are supported.'
+        );
+
     }
 
     const maxSize = 5 * 1024 * 1024;
 
     if (!file.size || file.size > maxSize) {
+
         throw new Error(
+
             'Course image is empty or exceeds 5 MB.'
+
         );
+
     }
 
     const bytes = new Uint8Array(
+
         await file.slice(0, 24).arrayBuffer()
+
     );
 
     const signature = [
+
         137, 80, 78, 71, 13, 10, 26, 10
+
     ];
 
     if (
+
         bytes.length < 24
+
         || !signature.every(
+
             (value, index) => bytes[index] === value
+
         )
+
     ) {
-        throw new Error('Invalid PNG image signature.');
+
+        throw new Error(
+            'Invalid PNG image signature.'
+        );
+
     }
 
     const view = new DataView(
+
         bytes.buffer,
+
         bytes.byteOffset,
+
         bytes.byteLength
+
     );
 
     const chunkType = String.fromCharCode(
+
         ...bytes.slice(12, 16)
+
     );
 
     if (
+
         view.getUint32(8) !== 13
+
         || chunkType !== 'IHDR'
+
     ) {
-        throw new Error('Invalid PNG image header.');
+
+        throw new Error(
+            'Invalid PNG image header.'
+        );
+
     }
 
     const width = view.getUint32(16);
+
     const height = view.getUint32(20);
 
     if (
+
         !width
+
         || !height
+
         || width > 8192
+
         || height > 8192
+
         || width * height > 16000000
+
     ) {
+
         throw new Error(
+
             'Image dimensions exceed the preview limit.'
+
         );
+
     }
 
     try {
 
-        const bitmap = await createImageBitmap(file);
+        const bitmap =
+            await createImageBitmap(file);
 
         bitmap.close();
 
     } catch {
 
         throw new Error(
+
             'The PNG image is corrupted or cannot be decoded.'
+
         );
+
     }
 
     return new Promise((resolve, reject) => {
 
         const reader = new FileReader();
 
-        reader.onload = () => resolve(reader.result);
+        reader.onload = () =>
+            resolve(reader.result);
 
-        reader.onerror = () => reject(
-            new Error('Unable to read the course image.')
-        );
+        reader.onerror = () =>
+            reject(
+                new Error('Unable to read the course image.')
+            );
 
         reader.readAsDataURL(file);
+
     });
+
 }
 
 
 // ==================================================
-// SHORT NAME GENERATION
+// GENERATED COURSE SHORT NAME
 // ==================================================
 
-function generateShortname(course, user, year, semester) {
+function generateShortname(
+
+    course,
+
+    user,
+
+    year,
+
+    semester
+
+) {
 
     const coursename = course.fullname
+
         .toLowerCase()
+
         .trim()
+
         .replace(/[^\p{L}\p{N}]+/gu, '_')
+
         .replace(/^_+|_+$/g, '');
 
+
     const academicYear = year.name
+
         .replace(/^Academic Year\s*/i, '')
+
         .replace(/\s+/g, '');
 
+
     const sem = semester.name
+
         .toLowerCase()
+
         .split(/\s+/)[0];
 
+
     const staffname = user.name
+
         .toLowerCase()
+
         .replace(/[^\p{L}\p{N}]+/gu, '');
 
+
     const base = [
+
         coursename,
+
         academicYear,
+
         sem,
+
         staffname
+
     ].join('_');
 
+
     const existing = new Set(
+
         [...assignments.values()].map(
+
             item => item.shortname
+
         )
+
     );
 
     let shortname = base;
@@ -718,174 +1152,1344 @@ function generateShortname(course, user, year, semester) {
     let suffix = 1;
 
     while (existing.has(shortname)) {
+
         shortname = `${base}_${suffix++}`;
+
     }
 
     return shortname;
+
 }
 
 
 // ==================================================
-// MAIN PREVIEW API
+// EXISTING COURSE MIGRATION PREVIEW
 // ==================================================
 
-// Fictional existing LearningPlex courses, independent of the virtual catalogue.
-// No actual LMS data is accessed by the standalone preview.
 const legacySources = [
-    { id: 9001, categoryid: 113, fullname: 'Digital Logic', shortname: 'digital_logic_odd_a', overview: 'Logic gates, Boolean algebra and digital circuit design.', users: [[301,'teaching'],[201,'lab']], image: 'digital-logic.png' },
-    { id: 9002, categoryid: 113, fullname: 'Digital Logic', shortname: 'digital_logic_odd_b', overview: 'Logic gates, Boolean algebra and digital circuit design.', users: [[302,'teaching']], image: 'digital-logic.png' },
-    { id: 9003, categoryid: 113, fullname: 'Operating Systems', shortname: 'os_existing_odd', overview: 'Existing course on operating systems.', users: [[101,'visiting']], image: 'os.png' },
-    { id: 9004, categoryid: 114, fullname: 'Data Analytics', shortname: 'analytics_a', overview: 'Statistical methods and analysis.', users: [[301,'teaching']], image: 'analytics-a.jpg' },
-    { id: 9005, categoryid: 114, fullname: 'Data Analytics', shortname: 'analytics_b', overview: 'Data processing and visualisation.', users: [[302,'teaching']], image: 'analytics-b.png' },
-    { id: 9006, categoryid: 117, fullname: 'Applied Statistics', shortname: 'stats_odd', overview: '', users: [], image: '' },
-    { id: 9007, categoryid: 113, fullname: 'Compiler Design', shortname: 'compiler_a', overview: 'Compilation and language processing.', users: [[303,'teaching']], image: 'compiler.png' },
-    { id: 9008, categoryid: 113, fullname: 'Compiler Design', shortname: 'compiler_b', overview: 'Compilation and language processing.', users: [[303,'teaching']], image: 'compiler.png' },
-    { id: 9009, categoryid: 122, fullname: 'Numerical Methods', shortname: 'numerical_methods_even', overview: 'Numerical solution of mathematical problems.', users: [[303,'teaching']], image: 'numerical.png' }
+
+    {
+        id: 9001,
+
+        categoryid: 113,
+
+        fullname: 'Digital Logic',
+
+        shortname: 'digital_logic_odd_a',
+
+        overview:
+            'Logic gates, Boolean algebra and digital circuit design.',
+
+        users: [
+            [301, 'teaching'],
+            [201, 'lab']
+        ],
+
+        image: 'digital-logic.png'
+    },
+
+    {
+        id: 9002,
+
+        categoryid: 113,
+
+        fullname: 'Digital Logic',
+
+        shortname: 'digital_logic_odd_b',
+
+        overview:
+            'Logic gates, Boolean algebra and digital circuit design.',
+
+        users: [
+            [302, 'teaching']
+        ],
+
+        image: 'digital-logic.png'
+    },
+
+    {
+        id: 9003,
+
+        categoryid: 113,
+
+        fullname: 'Operating Systems',
+
+        shortname: 'os_existing_odd',
+
+        overview:
+            'Existing course on operating systems.',
+
+        users: [
+            [101, 'visiting']
+        ],
+
+        image: 'os.png'
+    },
+
+    {
+        id: 9004,
+
+        categoryid: 114,
+
+        fullname: 'Data Analytics',
+
+        shortname: 'analytics_a',
+
+        overview:
+            'Statistical methods and analysis.',
+
+        users: [
+            [301, 'teaching']
+        ],
+
+        image: 'analytics-a.jpg'
+    },
+
+    {
+        id: 9005,
+
+        categoryid: 114,
+
+        fullname: 'Data Analytics',
+
+        shortname: 'analytics_b',
+
+        overview:
+            'Data processing and visualisation.',
+
+        users: [
+            [302, 'teaching']
+        ],
+
+        image: 'analytics-b.png'
+    },
+
+    {
+        id: 9006,
+
+        categoryid: 117,
+
+        fullname: 'Applied Statistics',
+
+        shortname: 'stats_odd',
+
+        overview: '',
+
+        users: [],
+
+        image: ''
+    },
+
+    {
+        id: 9007,
+
+        categoryid: 113,
+
+        fullname: 'Compiler Design',
+
+        shortname: 'compiler_a',
+
+        overview:
+            'Compilation and language processing.',
+
+        users: [
+            [303, 'teaching']
+        ],
+
+        image: 'compiler.png'
+    },
+
+    {
+        id: 9008,
+
+        categoryid: 113,
+
+        fullname: 'Compiler Design',
+
+        shortname: 'compiler_b',
+
+        overview:
+            'Compilation and language processing.',
+
+        users: [
+            [303, 'teaching']
+        ],
+
+        image: 'compiler.png'
+    },
+
+    {
+        id: 9009,
+
+        categoryid: 122,
+
+        fullname: 'Numerical Methods',
+
+        shortname: 'numerical_methods_even',
+
+        overview:
+            'Numerical solution of mathematical problems.',
+
+        users: [
+            [303, 'teaching']
+        ],
+
+        image: 'numerical.png'
+    }
+
 ];
-const mockSourceImage = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAACklEQVR4nGNgAAIAAAUAAXpeqz8AAAAASUVORK5CYII=';
+
+
+const mockSourceImage =
+    'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAACklEQVR4nGNgAAIAAAUAAXpeqz8AAAAASUVORK5CYII=';
+
+
 let nextImportedAssignmentId = 100000;
+
 let migrationRunning = false;
-function mockNameKey(value) { return encodeURIComponent(String(value).trim().toLowerCase().normalize('NFC')); }
+
+
+function mockNameKey(value) {
+
+    return encodeURIComponent(
+
+        String(value)
+
+            .trim()
+
+            .toLowerCase()
+
+            .normalize('NFC')
+
+    );
+
+}
+
+
 async function existingPreview(params) {
-    const { semester } = getScope(params.yearid, params.semesterid);
-    const scope = getDescendantCategories(semester.id);
-    const categoryid = Number(params.categoryid || 0);
-    if (categoryid && !scope.some(c=>c.id===categoryid)) throw new Error('Invalid scan category.');
-    const ids = new Set(getDescendantCategories(categoryid || semester.id).map(c=>c.id));
-    const records = legacySources.filter(s=>ids.has(s.categoryid));
+
+    const { semester } = getScope(
+
+        params.yearid,
+
+        params.semesterid
+
+    );
+
+    const scope =
+        getDescendantCategories(semester.id);
+
+    const categoryid =
+        Number(params.categoryid || 0);
+
+    if (
+
+        categoryid
+
+        && !scope.some(
+            category => category.id === categoryid
+        )
+
+    ) {
+
+        throw new Error(
+            'Invalid scan category.'
+        );
+
+    }
+
+    const ids = new Set(
+
+        getDescendantCategories(
+
+            categoryid || semester.id
+
+        ).map(category => category.id)
+
+    );
+
+    const records = legacySources.filter(
+
+        source => ids.has(source.categoryid)
+
+    );
+
     const groups = new Map();
+
     for (const source of records) {
-        const key = `${source.categoryid}:${mockNameKey(source.fullname)}`;
-        if (!groups.has(key)) groups.set(key,[]);
+
+        const key =
+            `${source.categoryid}:${mockNameKey(source.fullname)}`;
+
+        if (!groups.has(key)) {
+
+            groups.set(key, []);
+
+        }
+
         groups.get(key).push(source);
+
     }
-    const rows=[];
+
+    const rows = [];
+
     for (const [id, originals] of groups) {
-        const first=originals[0];
-        const existing=catalogue.find(c=>c.categoryid===first.categoryid && mockNameKey(c.fullname)===mockNameKey(first.fullname));
-        const issues=[], warnings=[], sources=[], images=[], seen=new Map(), overviews=new Set();
-        let newlinks=0, linked=0;
+
+        const first = originals[0];
+
+        const existing = catalogue.find(course =>
+
+            course.categoryid === first.categoryid
+
+            && mockNameKey(course.fullname)
+                === mockNameKey(first.fullname)
+
+        );
+
+        const issues = [];
+
+        const warnings = [];
+
+        const sources = [];
+
+        const images = [];
+
+        const seen = new Map();
+
+        const overviews = new Set();
+
+        let newlinks = 0;
+
+        let linked = 0;
+
+
         for (const original of originals) {
-            const source={ id:original.id, fullname:original.fullname, shortname:original.shortname, overview:original.overview, url:'', instructors:[], images:[], issues:[] };
-            for (const [userid,type] of original.users) {
-                const user=await mockApi('staffdetails',{userid,type});
-                if (seen.has(userid) && seen.get(userid)!==original.id) issues.push(`${user.name}: teaches more than one actual course in this group.`);
-                seen.set(userid,original.id);
-                const prior=existing && assignments.get(`${existing.id}:${userid}`);
-                let status='New link';
-                if(prior){
-                    if(prior.courseid!==source.id || prior.assignmentstatus!=='active' || prior.type!==type){status='Conflict';issues.push(`${user.name}: conflicts with a previous assignment.`);}
-                    else {status='Already linked';linked++;}
-                }else newlinks++;
-                source.instructors.push({userid,type,name:user.name,fullname:user.fullname||user.name,status});
+
+            const source = {
+
+                id: original.id,
+
+                fullname: original.fullname,
+
+                shortname: original.shortname,
+
+                overview: original.overview,
+
+                url: '',
+
+                instructors: [],
+
+                images: [],
+
+                issues: []
+
+            };
+
+
+            for (const [userid, type] of original.users) {
+
+                const user = await mockApi(
+
+                    'staffdetails',
+
+                    {
+                        userid,
+                        type
+                    }
+
+                );
+
+                if (
+
+                    seen.has(userid)
+
+                    && seen.get(userid) !== original.id
+
+                ) {
+
+                    issues.push(
+
+                        `${user.name}: teaches more than `
+                        + 'one actual course in this group.'
+
+                    );
+
+                }
+
+                seen.set(userid, original.id);
+
+                const prior = existing
+
+                    && assignments.get(
+
+                        `${existing.id}:${userid}`
+
+                    );
+
+                let status = 'New link';
+
+
+                if (prior) {
+
+                    if (
+
+                        prior.courseid !== source.id
+
+                        || prior.assignmentstatus !== 'active'
+
+                        || prior.type !== type
+
+                    ) {
+
+                        status = 'Conflict';
+
+                        issues.push(
+
+                            `${user.name}: conflicts `
+                            + 'with a previous assignment.'
+
+                        );
+
+                    } else {
+
+                        status = 'Already linked';
+
+                        linked++;
+
+                    }
+
+                } else {
+
+                    newlinks++;
+
+                }
+
+
+                source.instructors.push({
+
+                    userid,
+
+                    type,
+
+                    name: user.name,
+
+                    fullname:
+                        user.fullname || user.name,
+
+                    status
+
+                });
+
             }
-            for(const prior of assignments.values()) if(prior.courseid===source.id && prior.catalogueid!==existing?.id) issues.push(`${source.shortname}: linked to a different virtual course.`);
-            if(!source.instructors.length) warnings.push(`${source.shortname}: no eligible configured instructor found.`);
-            if(source.overview) overviews.add(source.overview);
-            if(original.image){const image={id:source.id+10000,name:original.image,mime:original.image.endsWith('.jpg')?'image/jpeg':'image/png',hash:original.image,course:source.shortname};source.images.push(image);images.push(image);}
+
+
+            for (const prior of assignments.values()) {
+
+                if (
+
+                    prior.courseid === source.id
+
+                    && prior.catalogueid !== existing?.id
+
+                ) {
+
+                    issues.push(
+
+                        `${source.shortname}: linked to a `
+                        + 'different course catalogue entry.'
+
+                    );
+
+                }
+
+            }
+
+
+            if (!source.instructors.length) {
+
+                warnings.push(
+
+                    `${source.shortname}: no eligible `
+                    + 'configured instructor found.'
+
+                );
+
+            }
+
+
+            if (source.overview) {
+
+                overviews.add(source.overview);
+
+            }
+
+
+            if (original.image) {
+
+                const image = {
+
+                    id: source.id + 10000,
+
+                    name: original.image,
+
+                    mime: original.image.endsWith('.jpg')
+
+                        ? 'image/jpeg'
+
+                        : 'image/png',
+
+                    hash: original.image,
+
+                    course: source.shortname
+
+                };
+
+                source.images.push(image);
+
+                images.push(image);
+
+            }
+
             sources.push(source);
+
         }
-        const overview=overviews.size===1?[...overviews][0]:'';
-        const imageid=images.length&&new Set(images.map(i=>i.hash)).size===1?images[0].id:0;
-        const missing=sources.some(s=>!s.overview);
-        if(!existing&&overviews.size>1) warnings.push('Different course descriptions: select or enter the correct overview.');
-        if(!existing&&missing) warnings.push('At least one source has no usable overview.');
-        if(!existing&&!imageid) warnings.push('Choose an existing course image or upload a PNG.');
-        const status=issues.length?'blocked':existing&&!newlinks?'existing':(!existing&&(!overview||!imageid||missing))||warnings.length?'review':'ready';
-        const group={id,categoryid:first.categoryid,categorypath:getCategoryScope(first.categoryid).categorypath,fullname:first.fullname,catalogueid:existing?.id||0,archived:Boolean(existing&&!existing.active),sourcecount:sources.length,newlinks,linked,status,overview:existing?.overview??overview,imageid,images,sources,issues:[...new Set(issues)],warnings};
-        group.fingerprint=JSON.stringify(group); rows.push(group);
+
+
+        const overview = overviews.size === 1
+
+            ? [...overviews][0]
+
+            : '';
+
+
+        const imageid =
+
+            images.length
+
+            && new Set(
+                images.map(image => image.hash)
+            ).size === 1
+
+                ? images[0].id
+
+                : 0;
+
+
+        const missing = sources.some(
+
+            source => !source.overview
+
+        );
+
+
+        if (!existing && overviews.size > 1) {
+
+            warnings.push(
+
+                'Different course descriptions: '
+                + 'select or enter the correct overview.'
+
+            );
+
+        }
+
+
+        if (!existing && missing) {
+
+            warnings.push(
+
+                'At least one source has no usable overview.'
+
+            );
+
+        }
+
+
+        if (!existing && !imageid) {
+
+            warnings.push(
+
+                'Choose an existing course image or upload a PNG.'
+
+            );
+
+        }
+
+
+        const status = issues.length
+
+            ? 'blocked'
+
+            : existing && !newlinks
+
+                ? 'existing'
+
+                : (
+                    !existing
+                    && (!overview || !imageid || missing)
+                ) || warnings.length
+
+                    ? 'review'
+
+                    : 'ready';
+
+
+        const group = {
+
+            id,
+
+            categoryid: first.categoryid,
+
+            categorypath:
+
+                getCategoryScope(
+                    first.categoryid
+                ).categorypath,
+
+            fullname: first.fullname,
+
+            catalogueid:
+                existing?.id || 0,
+
+            archived:
+
+                Boolean(
+                    existing && !existing.active
+                ),
+
+            sourcecount: sources.length,
+
+            newlinks,
+
+            linked,
+
+            status,
+
+            overview:
+                existing?.overview ?? overview,
+
+            imageid,
+
+            images,
+
+            sources,
+
+            issues: [...new Set(issues)],
+
+            warnings
+
+        };
+
+
+        group.fingerprint =
+            JSON.stringify(group);
+
+        rows.push(group);
+
     }
-    return {groups:rows,sourcecount:records.length};
+
+
+    return {
+
+        groups: rows,
+
+        sourcecount: records.length
+
+    };
+
 }
+
+
+// ==================================================
+// IMPORT EXISTING COURSES
+// ==================================================
+
 async function importExisting(params) {
-    if(migrationRunning) throw new Error('Another import is running.');
-    migrationRunning=true;
+
+    if (migrationRunning) {
+
+        throw new Error(
+            'Another import is running.'
+        );
+
+    }
+
+    migrationRunning = true;
+
     try {
-        const {groups}=await existingPreview(params);
-        const group=groups.find(g=>g.id===`${params.categoryid}:${params.namekey}`);
-        if(!group||!params.reviewed) throw new Error('Review and approve the source group first.');
-        if(group.status==='existing') return {status:'existing',created:0,linked:0,catalogueid:group.catalogueid};
-        if(group.status==='blocked') throw new Error('This group contains conflicting relationships.');
-        if(group.fingerprint!==params.fingerprint) throw new Error('Source data changed after review. Scan again.');
-        let catalogueid=group.catalogueid,created=0,linked=0;
-        if(!catalogueid){
-            const overview=validateOverview(params.overview);
-            if(!params.image&&!group.images.some(i=>i.id===Number(params.imageid))) throw new Error('Select a source image or upload a PNG.');
-            const imageurl=params.image?await readPngImage(params.image):mockSourceImage;
-            if(catalogue.some(c=>c.categoryid===group.categoryid&&mockNameKey(c.fullname)===mockNameKey(group.fullname))) throw new Error('The catalogue changed. Scan again.');
-            catalogueid=nextCatalogueId++;created=1;
-            catalogue.push({id:catalogueid,categoryid:group.categoryid,fullname:group.fullname,overview,imageurl,active:true,timecreated:Date.now(),timemodified:Date.now()});
+
+        const { groups } =
+            await existingPreview(params);
+
+        const group = groups.find(
+
+            item => item.id ===
+                `${params.categoryid}:${params.namekey}`
+
+        );
+
+        if (!group || !params.reviewed) {
+
+            throw new Error(
+
+                'Review and approve the source group first.'
+
+            );
+
         }
-        for(const source of group.sources) for(const instructor of source.instructors){
-            if(instructor.status!=='New link') continue;
-            assignments.set(`${catalogueid}:${instructor.userid}`,{assignmentid:nextImportedAssignmentId++,catalogueid,userid:instructor.userid,type:instructor.type,courseid:source.id,categoryid:group.categoryid,fullname:source.fullname,shortname:source.shortname,instructorname:instructor.fullname,overview:source.overview,origin:'imported',assignmentstatus:'active',canunassign:false,history:[{action:'imported',actor:'Preview administrator',timecreated:Math.floor(Date.now()/1000)}],timecreated:Date.now()});
-            linked++;
+
+
+        if (group.status === 'existing') {
+
+            return {
+
+                status: 'existing',
+
+                created: 0,
+
+                linked: 0,
+
+                catalogueid: group.catalogueid
+
+            };
+
         }
-        // Existing enrolments were already included in the mock staff counts.
-        return {status:'imported',created,linked,catalogueid};
-    } finally {migrationRunning=false;}
+
+
+        if (group.status === 'blocked') {
+
+            throw new Error(
+
+                'This group contains conflicting relationships.'
+
+            );
+
+        }
+
+
+        if (group.fingerprint !== params.fingerprint) {
+
+            throw new Error(
+
+                'Source data changed after review. Scan again.'
+
+            );
+
+        }
+
+
+        let catalogueid = group.catalogueid;
+
+        let created = 0;
+
+        let linked = 0;
+
+
+        if (!catalogueid) {
+
+            const overview =
+                validateOverview(params.overview);
+
+            if (
+
+                !params.image
+
+                && !group.images.some(
+
+                    image => image.id === Number(params.imageid)
+
+                )
+
+            ) {
+
+                throw new Error(
+
+                    'Select a source image or upload a PNG.'
+
+                );
+
+            }
+
+
+            const imageurl = params.image
+
+                ? await readPngImage(params.image)
+
+                : mockSourceImage;
+
+
+            if (catalogue.some(course =>
+
+                course.categoryid === group.categoryid
+
+                && mockNameKey(course.fullname)
+                    === mockNameKey(group.fullname)
+
+            )) {
+
+                throw new Error(
+
+                    'The catalogue changed. Scan again.'
+
+                );
+
+            }
+
+
+            catalogueid = nextCatalogueId++;
+
+            created = 1;
+
+
+            catalogue.push({
+
+                id: catalogueid,
+
+                categoryid: group.categoryid,
+
+                fullname: group.fullname,
+
+                overview,
+
+                imageurl,
+
+                active: true,
+
+                timecreated: Date.now(),
+
+                timemodified: Date.now()
+
+            });
+
+        }
+
+
+        for (const source of group.sources) {
+
+            for (const instructor of source.instructors) {
+
+                if (instructor.status !== 'New link') {
+
+                    continue;
+
+                }
+
+
+                assignments.set(
+
+                    `${catalogueid}:${instructor.userid}`,
+
+                    {
+
+                        assignmentid:
+                            nextImportedAssignmentId++,
+
+                        catalogueid,
+
+                        userid: instructor.userid,
+
+                        type: instructor.type,
+
+                        courseid: source.id,
+
+                        categoryid: group.categoryid,
+
+                        fullname: source.fullname,
+
+                        shortname: source.shortname,
+
+                        instructorname: instructor.fullname,
+
+                        overview: source.overview,
+
+                        origin: 'imported',
+
+                        assignmentstatus: 'active',
+
+                        canunassign: false,
+
+                        history: [
+
+                            {
+                                action: 'imported',
+
+                                actor: 'Preview administrator',
+
+                                timecreated:
+                                    Math.floor(Date.now() / 1000)
+                            }
+
+                        ],
+
+                        timecreated: Date.now()
+
+                    }
+
+                );
+
+                linked++;
+
+            }
+
+        }
+
+
+        return {
+
+            status: 'imported',
+
+            created,
+
+            linked,
+
+            catalogueid
+
+        };
+
+    } finally {
+
+        migrationRunning = false;
+
+    }
+
 }
+
+
+// ==================================================
+// ACADEMIC YEAR ROLLOVER
+// ==================================================
 
 function rolloverSourceCourses(sourceid) {
-    return catalogue.filter(c=>c.active&&getCategoryScope(c.categoryid).yearid===sourceid);
-}
-function rolloverInspect(course,targetid) {
-    const path=getCategoryPath(course.categoryid);
-    const sourcepath=path.map(c=>c.name).join(' / ');
-    const target=academicYears.find(y=>y.id===targetid);
-    const row={sourceid:course.id,fullname:course.fullname,sourcepath,targetpath:'',targetcategory:0,targetid:0,status:'ready',message:'Ready to copy.'};
-    try {
-        const sems=target.semesters.filter(s=>s.name===path[0].name);
-        if(sems.length!==1) throw new Error('Missing or ambiguous semester.');
-        let id=sems[0].id;
-        for(const segment of path.slice(1)) {const matches=categories.filter(c=>c.parent===id&&c.name===segment.name);if(matches.length!==1)throw new Error('Missing or ambiguous destination category: '+sourcepath);id=matches[0].id;}
-        row.targetcategory=id;row.targetpath=getCategoryScope(id).categorypath;
-        const existing=catalogue.find(c=>c.categoryid===id&&mockNameKey(c.fullname)===mockNameKey(course.fullname));
-        if(existing){row.status='existing';row.targetid=existing.id;row.message='Destination course already exists; preserved without changes.';}
-        else if(!course.imageurl) throw new Error('The source PNG image is missing.');
-    }catch(e){row.status='blocked';row.message=e.message;}
-    return row;
-}
-function processMockRollover() {
-    const run=rolloverRuns[0];if(!run||run.status!=='pending') return;
-    for(const row of run.rows.filter(r=>r.status==='pending').slice(0,50)) {
-        const source=catalogue.find(c=>c.id===row.sourceid&&c.active);
-        if(!source){row.status='blocked';row.message='The source course is missing or archived.';continue;}
-        Object.assign(row,rolloverInspect(source,run.targetyear));
-        if(row.status==='ready') {
-            const id=nextCatalogueId++;
-            catalogue.push({id,categoryid:row.targetcategory,fullname:source.fullname,overview:source.overview,imageurl:source.imageurl,active:true,timecreated:Date.now(),timemodified:Date.now()});
-            row.targetid=id;row.status='copied';row.message='Virtual course and PNG copied. No instructor or actual course copied.';
-        }
-    }
-    run.status=run.rows.some(r=>r.status==='pending')?'pending':run.rows.some(r=>r.status==='blocked')?'blocked':'complete';
-    run.timemodified=Math.floor(Date.now()/1000);
-}
-function rolloverStatus(){return {...academicState(),runs:rolloverRuns.map(r=>({...r,rows:r.rows.map(x=>({...x})),counts:Object.fromEntries(['pending','copied','existing','blocked'].map(s=>[s,r.rows.filter(x=>x.status===s).length]))}))};}
 
-export async function previewApi(action, params = {}) {
+    return catalogue.filter(course =>
+
+        course.active
+
+        && getCategoryScope(
+            course.categoryid
+        ).yearid === sourceid
+
+    );
+
+}
+
+
+function rolloverInspect(course, targetid) {
+
+    const path =
+        getCategoryPath(course.categoryid);
+
+    const sourcepath =
+        path.map(category => category.name).join(' / ');
+
+    const target = academicYears.find(
+
+        year => year.id === targetid
+
+    );
+
+
+    const row = {
+
+        sourceid: course.id,
+
+        fullname: course.fullname,
+
+        sourcepath,
+
+        targetpath: '',
+
+        targetcategory: 0,
+
+        targetid: 0,
+
+        status: 'ready',
+
+        message: 'Ready to copy.'
+
+    };
+
+
+    try {
+
+        const sems = target.semesters.filter(
+
+            semester => semester.name === path[0].name
+
+        );
+
+        if (sems.length !== 1) {
+
+            throw new Error(
+
+                'Missing or ambiguous semester.'
+
+            );
+
+        }
+
+
+        let id = sems[0].id;
+
+
+        for (const segment of path.slice(1)) {
+
+            const matches = categories.filter(category =>
+
+                category.parent === id
+
+                && category.name === segment.name
+
+            );
+
+            if (matches.length !== 1) {
+
+                throw new Error(
+
+                    'Missing or ambiguous destination category: '
+                    + sourcepath
+
+                );
+
+            }
+
+            id = matches[0].id;
+
+        }
+
+
+        row.targetcategory = id;
+
+        row.targetpath =
+            getCategoryScope(id).categorypath;
+
+
+        const existing = catalogue.find(item =>
+
+            item.categoryid === id
+
+            && mockNameKey(item.fullname)
+                === mockNameKey(course.fullname)
+
+        );
+
+
+        if (existing) {
+
+            row.status = 'existing';
+
+            row.targetid = existing.id;
+
+            row.message =
+
+                'Destination course already exists; '
+                + 'preserved without changes.';
+
+        } else if (!course.imageurl) {
+
+            throw new Error(
+
+                'The source PNG image is missing.'
+
+            );
+
+        }
+
+    } catch (error) {
+
+        row.status = 'blocked';
+
+        row.message = error.message;
+
+    }
+
+    return row;
+
+}
+
+
+function processMockRollover() {
+
+    const run = rolloverRuns[0];
+
+    if (!run || run.status !== 'pending') {
+
+        return;
+
+    }
+
+
+    for (const row of run.rows
+
+        .filter(item => item.status === 'pending')
+
+        .slice(0, 50)
+
+    ) {
+
+        const source = catalogue.find(course =>
+
+            course.id === row.sourceid
+
+            && course.active
+
+        );
+
+
+        if (!source) {
+
+            row.status = 'blocked';
+
+            row.message =
+                'The source course is missing or archived.';
+
+            continue;
+
+        }
+
+
+        Object.assign(
+
+            row,
+
+            rolloverInspect(
+                source,
+                run.targetyear
+            )
+
+        );
+
+
+        if (row.status === 'ready') {
+
+            const id = nextCatalogueId++;
+
+
+            catalogue.push({
+
+                id,
+
+                categoryid: row.targetcategory,
+
+                fullname: source.fullname,
+
+                overview: source.overview,
+
+                imageurl: source.imageurl,
+
+                active: true,
+
+                timecreated: Date.now(),
+
+                timemodified: Date.now()
+
+            });
+
+
+            row.targetid = id;
+
+            row.status = 'copied';
+
+            row.message =
+
+                'Course catalogue entry and PNG copied. '
+                + 'No instructor or actual course copied.';
+
+        }
+
+    }
+
+
+    run.status = run.rows.some(
+
+        row => row.status === 'pending'
+
+    )
+
+        ? 'pending'
+
+        : run.rows.some(
+
+            row => row.status === 'blocked'
+
+        )
+
+            ? 'blocked'
+
+            : 'complete';
+
+
+    run.timemodified =
+        Math.floor(Date.now() / 1000);
+
+}
+
+
+function rolloverStatus() {
+
+    return {
+
+        ...academicState(),
+
+        runs: rolloverRuns.map(run => ({
+
+            ...run,
+
+            rows: run.rows.map(
+                row => ({ ...row })
+            ),
+
+            counts: Object.fromEntries(
+
+                [
+                    'pending',
+                    'copied',
+                    'existing',
+                    'blocked'
+                ].map(status => [
+
+                    status,
+
+                    run.rows.filter(
+
+                        row => row.status === status
+
+                    ).length
+
+                ])
+
+            )
+
+        }))
+
+    };
+
+}
+
+
+// ==================================================
+// PREVIEW API
+// ==================================================
+
+export async function previewApi(
+    action,
+    params = {}
+) {
 
     switch (action) {
+
+
+        // ------------------------------------------
+        // ACADEMIC YEAR ROLLOVER
+        // ------------------------------------------
+
+        case 'rolloverstatus':
+
+            return rolloverStatus();
+
+
+        case 'rolloverprocess':
+
+            processMockRollover();
+
+            return rolloverStatus();
+
+
+        case 'rolloverretry': {
+
+            const run = rolloverRuns[0];
+
+            if (
+
+                !run
+
+                || run.id !== Number(params.runid)
+
+                || !run.sourceyear
+
+            ) {
+
+                throw new Error(
+
+                    'Only the current rollover can be retried.'
+
+                );
+
+            }
+
+
+            for (
+                const course
+                of rolloverSourceCourses(run.sourceyear)
+            ) {
+
+                if (!run.rows.some(
+
+                    row => row.sourceid === course.id
+
+                )) {
+
+                    run.rows.push({
+
+                        ...rolloverInspect(
+
+                            course,
+
+                            run.targetyear
+
+                        ),
+
+                        status: 'pending'
+
+                    });
+
+                }
+
+            }
+
+
+            for (const row of run.rows) {
+
+                if (row.status === 'blocked') {
+
+                    row.status = 'pending';
+
+                }
+
+            }
+
+
+            run.status = 'pending';
+
+            processMockRollover();
+
+            return rolloverStatus();
+
+        }
+
+
+        // ------------------------------------------
+        // COURSE MIGRATION
+        // ------------------------------------------
+
+        case 'existingcourses':
+
+            return existingPreview(params);
+
+
+        case 'existingimport':
+
+            return importExisting(params);
 
 
         // ------------------------------------------
         // DASHBOARD
         // ------------------------------------------
 
-        case 'rolloverstatus': return rolloverStatus();
-        case 'rolloverprocess': processMockRollover(); return rolloverStatus();
-        case 'rolloverretry': {
-            const run=rolloverRuns[0]; if(!run||run.id!==Number(params.runid)||!run.sourceyear) throw new Error('Only the current rollover can be retried.');
-            for(const c of rolloverSourceCourses(run.sourceyear)) if(!run.rows.some(r=>r.sourceid===c.id)) run.rows.push({...rolloverInspect(c,run.targetyear),status:'pending'});
-            for(const r of run.rows) if(r.status==='blocked') r.status='pending';
-            run.status='pending';processMockRollover();return rolloverStatus();
-        }
-        case 'existingcourses': return existingPreview(params);
-        case 'existingimport': return importExisting(params);
-
         case 'dashboard': {
 
-            const result = await mockApi(action, params);
+            const result =
+                await mockApi(action, params);
 
             return {
 
@@ -896,22 +2500,26 @@ export async function previewApi(action, params = {}) {
                     ...result.counts,
 
                     courses: catalogue.filter(
+
                         course => course.active
+
                     ).length
 
                 }
 
             };
+
         }
 
 
         // ------------------------------------------
-        // STAFF LIST
+        // FACULTY AND INSTRUCTOR DIRECTORY
         // ------------------------------------------
 
         case 'staff': {
 
-            const result = await mockApi(action, params);
+            const result =
+                await mockApi(action, params);
 
             return {
 
@@ -926,16 +2534,14 @@ export async function previewApi(action, params = {}) {
                 }))
 
             };
+
         }
 
 
-        // ------------------------------------------
-        // STAFF PROFILE
-        // ------------------------------------------
-
         case 'staffdetails': {
 
-            const user = await mockApi(action, params);
+            const user =
+                await mockApi(action, params);
 
             return {
 
@@ -944,42 +2550,55 @@ export async function previewApi(action, params = {}) {
                 coursecount: getCourseCount(user)
 
             };
+
         }
 
 
         // ------------------------------------------
-        // ACADEMIC YEARS
+        // CURRENT YEAR AND SEMESTER
         // ------------------------------------------
 
-        case 'academic': return academicState();
+        case 'academic':
+
+            return academicState();
 
 
         // ------------------------------------------
-        // CATEGORY OPTIONS
+        // COURSE CATEGORIES
         // ------------------------------------------
 
         case 'categories': {
 
             const { semester } = getScope(
+
                 params.yearid,
+
                 params.semesterid
+
             );
 
             return {
 
-                categories: getDescendantCategories(
-                    semester.id
-                ).map(category => ({
+                categories:
 
-                    ...category,
+                    getDescendantCategories(
+                        semester.id
+                    ).map(category => ({
 
-                    path: getCategoryPath(category.id)
-                        .map(item => item.name)
-                        .join(' / ')
+                        ...category,
 
-                }))
+                        path:
+
+                            getCategoryPath(category.id)
+
+                                .map(item => item.name)
+
+                                .join(' / ')
+
+                    }))
 
             };
+
         }
 
 
@@ -990,24 +2609,27 @@ export async function previewApi(action, params = {}) {
         case 'catalogue': {
 
             const { semester } = getScope(
+
                 params.yearid,
+
                 params.semesterid
+
             );
 
             return {
 
                 nodes: getCategoryTree(
+
                     semester.id,
+
                     Boolean(params.includearchived)
+
                 )
 
             };
+
         }
 
-
-        // ------------------------------------------
-        // SINGLE VIRTUAL COURSE
-        // ------------------------------------------
 
         case 'cataloguecourse':
 
@@ -1017,61 +2639,100 @@ export async function previewApi(action, params = {}) {
 
 
         // ------------------------------------------
-        // CREATE / EDIT VIRTUAL COURSE
+        // CREATE OR UPDATE CATALOGUE ENTRY
         // ------------------------------------------
 
         case 'savecatalogue': {
 
             const { semester } = getScope(
+
                 params.yearid,
+
                 params.semesterid
+
             );
 
-            const categoryid = Number(
-                params.categoryid
-            );
+            const categoryid =
+                Number(params.categoryid);
 
-            const fullname = String(
-                params.fullname || ''
-            ).trim();
+            const fullname =
+                String(params.fullname || '').trim();
 
-            const overview = validateOverview(
-                params.overview
-            );
+            const overview =
+                validateOverview(params.overview);
 
-            const id = Number(params.id || 0);
+            const id =
+                Number(params.id || 0);
+
 
             const existing = id
+
                 ? findCourse(id)
+
                 : null;
+
+
             requireWritable(categoryid);
-            if(existing) {
+
+
+            if (existing) {
+
                 requireWritable(existing.categoryid);
-                if(getCategoryScope(existing.categoryid).yearid!==Number(params.yearid)) throw new Error('Virtual courses cannot be moved between academic years.');
+
+                if (
+
+                    getCategoryScope(
+
+                        existing.categoryid
+
+                    ).yearid !== Number(params.yearid)
+
+                ) {
+
+                    throw new Error(
+
+                        'Course catalogue entries cannot '
+                        + 'be moved between academic years.'
+
+                    );
+
+                }
+
             }
 
-
-            // Validate course full name.
 
             if (!fullname || fullname.length > 254) {
+
                 throw new Error(
+
                     'Enter a course full name of up to 254 characters.'
+
                 );
+
             }
 
 
-            // Validate category.
+            const validCategory =
 
-            const validCategory = getDescendantCategories(
-                semester.id
-            ).some(
-                category => category.id === categoryid
-            );
+                getDescendantCategories(
+
+                    semester.id
+
+                ).some(
+
+                    category => category.id === categoryid
+
+                );
+
 
             if (!validCategory) {
+
                 throw new Error(
+
                     'Select a valid LearningPlex category.'
+
                 );
+
             }
 
 
@@ -1086,47 +2747,64 @@ export async function previewApi(action, params = {}) {
                     && course.fullname.trim().toLowerCase()
 
                         === fullname.toLowerCase()
+
                 );
 
+
                 if (duplicate) {
+
                     throw new Error(
-                        'A virtual course with this name already exists '
-                        + 'in the selected category. Check archived courses.'
+
+                        'A course catalogue entry with this '
+                        + 'name already exists in the selected '
+                        + 'category. Check archived courses.'
+
                     );
+
                 }
+
             }
+
 
             checkDuplicate();
 
 
-            // Validate and store the image.
+            let imageurl =
+                existing?.imageurl || '';
 
-            let imageurl = existing?.imageurl || '';
 
             if (params.image) {
 
-                imageurl = await readPngImage(
-                    params.image
-                );
+                imageurl =
+                    await readPngImage(params.image);
 
             } else if (!existing) {
 
                 throw new Error(
+
                     'A course image is required.'
+
                 );
+
             }
 
-            // Recheck after asynchronous image processing.
 
             checkDuplicate();
-            requireWritable(categoryid);
-            if(existing) requireWritable(existing.categoryid);
 
-            // Save the virtual course.
+            requireWritable(categoryid);
+
+
+            if (existing) {
+
+                requireWritable(existing.categoryid);
+
+            }
+
 
             const record = {
 
-                id: existing?.id || nextCatalogueId++,
+                id:
+                    existing?.id || nextCatalogueId++,
 
                 categoryid,
 
@@ -1136,12 +2814,14 @@ export async function previewApi(action, params = {}) {
 
                 imageurl,
 
-                active: existing?.active ?? true,
+                active:
+                    existing?.active ?? true,
 
                 timecreated:
                     existing?.timecreated || Date.now(),
 
-                timemodified: Date.now()
+                timemodified:
+                    Date.now()
 
             };
 
@@ -1149,7 +2829,9 @@ export async function previewApi(action, params = {}) {
             if (existing) {
 
                 const index = catalogue.findIndex(
+
                     course => course.id === id
+
                 );
 
                 catalogue[index] = record;
@@ -1157,6 +2839,7 @@ export async function previewApi(action, params = {}) {
             } else {
 
                 catalogue.push(record);
+
             }
 
 
@@ -1165,27 +2848,197 @@ export async function previewApi(action, params = {}) {
                 course: courseDetails(record)
 
             };
+
         }
 
 
         // ------------------------------------------
-        // ARCHIVE / RESTORE
+        // ARCHIVE OR RESTORE CATALOGUE ENTRY
         // ------------------------------------------
 
         case 'setcatalogueactive': {
 
-            const course = findCourse(params.id);
+            const course =
+                findCourse(params.id);
+
             requireWritable(course.categoryid);
 
-            course.active = Boolean(params.active);
+            course.active =
+                Boolean(params.active);
 
-            course.timemodified = Date.now();
+            course.timemodified =
+                Date.now();
+
 
             return {
 
                 course: courseDetails(course)
 
             };
+
+        }
+
+
+        // ------------------------------------------
+        // DELETE CATALOGUE ENTRY
+        // ------------------------------------------
+
+        case 'deletecatalogue': {
+
+            const course =
+                findCourse(params.id);
+
+            requireWritable(course.categoryid);
+
+            const links =
+                getCourseAssignments(course.id);
+
+
+            if (links.some(assignment =>
+
+                assignment.assignmentstatus === 'active'
+
+                || assignment.origin === 'imported'
+
+            )) {
+
+                throw new Error(
+
+                    'Active or imported relationships '
+                    + 'prevent deletion.'
+
+                );
+
+            }
+
+
+            for (const assignment of links) {
+
+                assignments.delete(
+
+                    `${assignment.catalogueid}:${assignment.userid}`
+
+                );
+
+            }
+
+
+            catalogue.splice(
+
+                catalogue.indexOf(course),
+
+                1
+
+            );
+
+
+            return {
+
+                id: course.id,
+
+                deleted: true
+
+            };
+
+        }
+
+
+        // ------------------------------------------
+        // UNASSIGN AND DELETE GENERATED COURSE
+        // ------------------------------------------
+
+        case 'unassigncourse': {
+
+            const row = [...assignments.values()].find(
+
+                assignment => assignment.assignmentid
+
+                    === Number(params.assignmentid)
+
+            );
+
+
+            if (!row) {
+
+                throw new Error(
+
+                    'This instructor relationship no longer exists.'
+
+                );
+
+            }
+
+
+            requireCurrent(
+
+                getCategoryScope(
+
+                    findCourse(row.catalogueid).categoryid
+
+                ).yearid
+
+            );
+
+
+            requireCurrent(
+
+                getCategoryScope(row.categoryid).yearid
+
+            );
+
+
+            if (
+
+                row.origin === 'imported'
+
+                || !row.canunassign
+
+            ) {
+
+                throw new Error(
+
+                    'Existing enrolment — manage in LearningPlex.'
+
+                );
+
+            }
+
+
+            assignments.delete(
+
+                `${row.catalogueid}:${row.userid}`
+
+            );
+
+
+            if (row.assignmentstatus === 'active') {
+
+                additionalCounts.set(
+
+                    row.userid,
+
+                    (
+                        additionalCounts.get(row.userid)
+                        || 0
+                    ) - 1
+
+                );
+
+            }
+
+
+            return {
+
+                assignmentid: row.assignmentid,
+
+                active: false,
+
+                coursedeleted: true,
+
+                otheractiveenrolment: false
+
+            };
+
         }
 
 
@@ -1193,28 +3046,11 @@ export async function previewApi(action, params = {}) {
         // ASSIGNED INSTRUCTORS
         // ------------------------------------------
 
-        case 'deletecatalogue': {
-            const course = findCourse(params.id);
-            requireWritable(course.categoryid);
-            if (getCourseAssignments(course.id).length) throw new Error('This virtual course has assignment history. Archive it instead.');
-            catalogue.splice(catalogue.indexOf(course), 1);
-            return { id: course.id, deleted: true };
-        }
-        case 'unassigncourse': {
-            const row = [...assignments.values()].find(a => a.assignmentid === Number(params.assignmentid));
-            if (!row || row.assignmentstatus !== 'active') throw new Error('This assignment is not active.');
-            requireCurrent(getCategoryScope(findCourse(row.catalogueid).categoryid).yearid);
-            requireCurrent(getCategoryScope(row.categoryid).yearid);
-            if (row.origin === 'imported' || !row.canunassign) throw new Error('Existing enrolment — manage in LearningPlex.');
-            row.assignmentstatus = 'unassigned';
-            row.canunassign = false;
-            row.history.push({ action: 'unassigned', actor: 'Preview administrator', timecreated: Math.floor(Date.now()/1000) });
-            additionalCounts.set(row.userid, (additionalCounts.get(row.userid) || 0) - 1);
-            return { assignmentid: row.assignmentid, active: false, otheractiveenrolment: false };
-        }
         case 'catalogueinstructors': {
 
-            const course = findCourse(params.id);
+            const course =
+                findCourse(params.id);
+
 
             const rows = await Promise.all(
 
@@ -1223,17 +3059,33 @@ export async function previewApi(action, params = {}) {
                     async assignment => {
 
                         const user = await mockApi(
+
                             'staffdetails',
+
                             {
+
                                 userid: assignment.userid,
+
                                 type: assignment.type
+
                             }
+
                         );
+
 
                         return {
 
                             ...assignment,
-                            canunassign: getCategoryScope(course.categoryid).assignmentwritable && assignment.canunassign,
+
+                            canunassign:
+
+                                getCategoryScope(
+
+                                    course.categoryid
+
+                                ).assignmentwritable
+
+                                && assignment.canunassign,
 
                             name: user.name,
 
@@ -1246,11 +3098,13 @@ export async function previewApi(action, params = {}) {
                             email: user.email
 
                         };
+
                     }
 
                 )
 
             );
+
 
             return {
 
@@ -1259,35 +3113,49 @@ export async function previewApi(action, params = {}) {
                 rows
 
             };
+
         }
 
 
         // ------------------------------------------
-        // AVAILABLE COURSES FOR ASSIGNMENT
+        // AVAILABLE COURSE TREE
         // ------------------------------------------
 
         case 'coursetree': {
 
             const { semester } = getScope(
+
                 params.yearid,
+
                 params.semesterid
+
             );
 
-            await mockApi('staffdetails', {
 
-                userid: Number(params.userid),
+            await mockApi(
 
-                type: params.type
+                'staffdetails',
 
-            });
+                {
+
+                    userid: Number(params.userid),
+
+                    type: params.type
+
+                }
+
+            );
+
 
             return {
 
                 nodes: getCategoryTree(semester.id),
 
-                assignedids: getAssignedIds(params.userid)
+                assignedids:
+                    getAssignedIds(params.userid)
 
             };
+
         }
 
 
@@ -1296,96 +3164,137 @@ export async function previewApi(action, params = {}) {
         // ------------------------------------------
 
         case 'assigncourses': {
+
             requireCurrent(params.yearid);
 
-            const userid = Number(params.userid);
+
+            const userid =
+                Number(params.userid);
+
 
             const user = await mockApi(
+
                 'staffdetails',
+
                 {
+
                     userid,
+
                     type: params.type
+
                 }
+
             );
 
+
             const { year, semester } = getScope(
+
                 params.yearid,
+
                 params.semesterid
+
             );
+
 
             const catalogueids = [
 
                 ...new Set(
+
                     (params.catalogueids || []).map(Number)
+
                 )
 
             ];
 
+
             if (!catalogueids.length) {
+
                 throw new Error(
+
                     'Select at least one course.'
+
                 );
+
             }
 
+
             const availableCourses = flattenCourses(
+
                 getCategoryTree(semester.id)
+
             );
+
 
             const courseMap = new Map(
+
                 availableCourses.map(
+
                     course => [course.id, course]
+
                 )
+
             );
 
-
-            // Validate all selected courses before
-            // creating any assignment.
 
             for (const id of catalogueids) {
 
                 const course = courseMap.get(id);
 
+
                 if (!course) {
+
                     throw new Error(
+
                         'A selected course is invalid or archived.'
+
                     );
+
                 }
 
+
                 validateOverview(course.overview);
-                const prior = assignments.get(`${id}:${userid}`);
-                if (prior?.assignmentstatus === 'unassigned' && (prior.type !== params.type || prior.categoryid !== course.categoryid)) {
-                    throw new Error('The previous course category or role needs administrator review.');
+
+
+                const prior = assignments.get(
+
+                    `${id}:${userid}`
+
+                );
+
+
+                if (prior?.assignmentstatus === 'unassigned') {
+
+                    throw new Error(
+
+                        'Delete the previous actual course '
+                        + 'before assigning again.'
+
+                    );
+
                 }
+
             }
 
 
             const created = [];
 
             const skipped = [];
+
             const reactivated = [];
 
 
             requireCurrent(params.yearid);
-            // Generate independent courses.
+
 
             for (const id of catalogueids) {
 
-                const key = `${id}:${userid}`;
+                const key =
+                    `${id}:${userid}`;
 
-                const course = courseMap.get(id);
+                const course =
+                    courseMap.get(id);
 
 
-                // Prevent duplicate assignment.
-
-                const prior = assignments.get(key);
-                if (prior?.assignmentstatus === 'unassigned') {
-                    if (prior.type !== params.type || prior.categoryid !== course.categoryid) throw new Error('The previous course category or role needs administrator review.');
-                    prior.assignmentstatus = 'active';
-                    prior.canunassign = true;
-                    prior.history.push({ action: 'reassigned', actor: 'Preview administrator', timecreated: Math.floor(Date.now()/1000) });
-                    reactivated.push({ ...prior });
-                    continue;
-                }
                 if (assignments.has(key)) {
 
                     skipped.push({
@@ -1397,29 +3306,22 @@ export async function previewApi(action, params = {}) {
                     });
 
                     continue;
+
                 }
 
-
-                // Simulated instructor name.
-                // Production will use the full LearningPlex name.
 
                 const instructorname =
                     user.fullname || user.name;
 
 
-                // Automatically concatenate the actual
-                // course summary.
-
                 const summary = generateCourseSummary(
+
                     instructorname,
+
                     course.overview
+
                 );
 
-
-                // Store snapshots of the catalogue information.
-                //
-                // Editing the virtual course later will not
-                // modify this generated course.
 
                 const assignment = {
 
@@ -1430,9 +3332,28 @@ export async function previewApi(action, params = {}) {
                     type: params.type,
 
                     assignmentid: nextCourseId,
+
                     assignmentstatus: 'active',
+
+                    origin: 'generated',
+
                     canunassign: true,
-                    history: [{ action: 'assigned', actor: 'Preview administrator', timecreated: Math.floor(Date.now()/1000) }],
+
+                    history: [
+
+                        {
+
+                            action: 'assigned',
+
+                            actor: 'Preview administrator',
+
+                            timecreated:
+                                Math.floor(Date.now() / 1000)
+
+                        }
+
+                    ],
+
                     courseid: nextCourseId++,
 
                     categoryid: course.categoryid,
@@ -1440,10 +3361,15 @@ export async function previewApi(action, params = {}) {
                     fullname: course.fullname,
 
                     shortname: generateShortname(
+
                         course,
+
                         user,
+
                         year,
+
                         semester
+
                     ),
 
                     instructorname,
@@ -1456,14 +3382,40 @@ export async function previewApi(action, params = {}) {
 
                     summaryformat: 'html',
 
+                    sections: [
+
+                        'Course Pre Requisite',
+
+                        'Unit 1',
+
+                        'Unit 2',
+
+                        'Unit 3',
+
+                        'Unit 4',
+
+                        'Unit 5'
+
+                    ],
+
+                    announcements: false,
+
                     timecreated: Date.now()
 
                 };
 
 
-                assignments.set(key, assignment);
+                assignments.set(
+
+                    key,
+
+                    assignment
+
+                );
+
 
                 created.push(assignment);
+
             }
 
 
@@ -1471,9 +3423,10 @@ export async function previewApi(action, params = {}) {
 
                 userid,
 
-                (additionalCounts.get(userid) || 0)
-
-                    + created.length + reactivated.length
+                (
+                    additionalCounts.get(userid)
+                    || 0
+                ) + created.length
 
             );
 
@@ -1481,24 +3434,30 @@ export async function previewApi(action, params = {}) {
             return {
 
                 created,
+
                 reactivated,
 
                 skipped,
 
-                assignedids: getAssignedIds(userid),
+                assignedids:
+                    getAssignedIds(userid),
 
-                coursecount: getCourseCount(user)
+                coursecount:
+                    getCourseCount(user)
 
             };
+
         }
 
 
         // ------------------------------------------
-        // PREVIOUS API OPERATIONS
+        // OTHER PREVIEW OPERATIONS
         // ------------------------------------------
 
         default:
 
             return mockApi(action, params);
+
     }
+
 }

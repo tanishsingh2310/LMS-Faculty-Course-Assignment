@@ -98,7 +98,7 @@ final class migration {
         $existing = $DB->get_record(catalogue::TABLE, ['categoryid' => $categoryid, 'namekey' => $key]);
         $catalogueid = $existing ? (int) $existing->id : 0;
         $sources = []; $issues = []; $warnings = []; $images = []; $overviews = []; $seen = []; $new = 0; $linked = 0;
-        try { catalogue::fullname($fullname); } catch (\moodle_exception $e) { $issues[] = 'The source course name is not valid for a virtual course.'; }
+        try { catalogue::fullname($fullname); } catch (\moodle_exception $e) { $issues[] = 'The source course name is not valid for a course catalogue entry.'; }
         foreach ($courses as $course) {
             $source = self::source($course, $roles);
             $issues = array_merge($issues, $source['issues']);
@@ -111,7 +111,7 @@ final class migration {
             // A previously linked actual course cannot be moved to a new catalogue by import.
             foreach ($DB->get_records(catalogue::ASSIGNMENTS, ['courseid' => $course->id], 'id ASC') as $prior) {
                 if ((int) $prior->catalogueid !== $catalogueid) {
-                    $issues[] = $source['shortname'] . ': already linked to a different virtual course.';
+                    $issues[] = $source['shortname'] . ': already linked to a different course catalogue entry.';
                 } else if ($prior->active && !in_array((int) $prior->userid, array_column($source['instructors'], 'userid'), true)) {
                     $issues[] = $source['shortname'] . ': an active registered instructor no longer matches the source roles or enrolment. Administrator review required.';
                 }
@@ -123,7 +123,7 @@ final class migration {
                 }
                 $seen[$uid] = $source['id'];
                 $prior = $catalogueid ? $DB->get_record(catalogue::ASSIGNMENTS, ['catalogueid' => $catalogueid, 'userid' => $uid]) : false;
-                if ($prior) {
+                if ($prior && $DB->record_exists('course', ['id' => $prior->courseid])) {
                     if ((int) $prior->courseid !== $source['id'] || !$prior->active || (int) $prior->roleid !== $instructor['roleid'] || $prior->stafftype !== $instructor['type']) {
                         $issues[] = $instructor['name'] . ': conflicts with a previous assignment. Resolve before import.';
                         $instructor['status'] = 'Conflict';
@@ -232,6 +232,7 @@ final class migration {
                 if ((int) $course->id !== SITEID && catalogue::namekey($course->fullname) === $key) { $courses[] = $course; }
             }
             if (!$courses) { access::fail('No source courses remain. Scan again.'); }
+            lifecycle::prune_missing();
             $group = self::group($courses, self::roles());
             if ($group['status'] === 'existing') { return ['status' => 'existing', 'created' => 0, 'linked' => 0, 'catalogueid' => $group['catalogueid']]; }
             if ($group['issues']) { access::fail('This group contains conflicting instructor relationships. Resolve them and scan again.'); }

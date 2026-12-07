@@ -61,8 +61,7 @@ final class rollover {
             if ($state['activationrank'] && $year['startyear'] !== $state['activationrank'] + 1) {
                 continue;
             }
-            if (count(array_filter($year['semesters'], static fn($s) => $s['code'] === 'odd')) !== 1
-                || count(array_filter($year['semesters'], static fn($s) => $s['code'] === 'even')) !== 1) {
+            if (!self::has_valid_semesters($year)) {
                 continue;
             }
             $choices[$year['id']] = $year['name'];
@@ -129,6 +128,21 @@ final class rollover {
         }
         access::fail('Select an unambiguous academic year named with consecutive years (for example Academic Year 2027-28 or Academic Year 2027-2028).');
     }
+
+    private static function has_valid_semesters(array $year): bool {
+
+        $counts = array_count_values(
+            array_column($year['semesters'], 'code')
+        );
+
+        $odd = $counts['odd'] ?? 0;
+        $even = $counts['even'] ?? 0;
+
+        return $odd <= 1
+            && $even <= 1
+            && $odd + $even >= 1;
+    }
+
 
     private static function semester(array $year, string $code): array {
         $matches = array_values(array_filter($year['semesters'], static fn($s) => $s['code'] === $code));
@@ -210,8 +224,9 @@ final class rollover {
         $academic = academic::years();
         $target = self::year($targetid, $academic);
         if ($target['closed']) { access::fail('A previously closed academic year cannot be reopened.'); }
-        self::semester($target, 'odd');
-        self::semester($target, 'even');
+        if (!self::has_valid_semesters($target)) {
+            access::fail('The selected year must contain at least one recognized, unambiguous semester.');
+        }
         $last = self::latest();
         $rank = $academic['activationrank'];
         if ($last && $last->status !== 'complete') { access::fail('Finish the current rollover before activating another year.'); }
@@ -222,9 +237,8 @@ final class rollover {
         $matches = array_values(array_filter($academic['years'], static fn($y) => $y['startyear'] === $target['startyear'] - 1));
         if (count($matches) > 1) { access::fail('The preceding academic year is ambiguous.'); }
         $source = $matches[0] ?? null;
-        if ($source) {
-            self::semester($source, 'odd');
-            self::semester($source, 'even');
+        if ($source && !self::has_valid_semesters($source)) {
+            access::fail('The preceding year contains missing or ambiguous semester configuration.');
         }
         if ($rank && $target['startyear'] === $rank + 1 && (!$source || $source['id'] !== $academic['currentyearid'])) {
             access::fail('The current academic year must be the source of the next rollover.');
@@ -364,7 +378,7 @@ final class rollover {
                         ], $image);
                         $row['targetid'] = $id;
                         $row['status'] = 'copied';
-                        $row['message'] = 'Virtual course and PNG copied. No instructor or actual course copied.';
+                        $row['message'] = 'Course catalogue entry and PNG copied. No instructor or actual course copied.';
                     }
                     $item->targetid = $row['targetid'];
                     $item->targetpath = $row['targetpath'];

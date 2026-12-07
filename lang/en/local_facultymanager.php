@@ -6,7 +6,7 @@ defined('MOODLE_INTERNAL') || die();
 $string['pluginname'] = 'Faculty & Course Assignment';
 
 $string['facultymanager:manage'] =
-    'Manage faculty, virtual courses and instructor assignments';
+    'Manage faculty, course catalogue entries and instructor assignments';
 
 $string['settingsheading'] =
     'Faculty & Course Assignment settings';
@@ -80,7 +80,7 @@ $string['currentyear'] =
     'Current academic year';
 
 $string['currentyear_desc'] =
-    'Select the current academic year and save changes. A new selection permanently locks earlier years and queues the preceding year’s active virtual courses for automatic copying. Only the next consecutive year can be selected after initialization; finish or retry the current rollover before advancing. Review copy outcomes under Courses → Academic Year Rollover. Saving an unchanged year does not run another rollover.';
+    'Select the current academic year and save changes. A new selection permanently locks earlier years and queues the preceding year’s active course catalogue entries for automatic copying. Only the next consecutive year can be selected after initialization; finish or retry the current rollover before advancing. Review copy outcomes under Courses → Academic Year Rollover. Saving an unchanged year does not run another rollover.';
 
 
 // General application messages.
@@ -100,13 +100,13 @@ $string['requestfailed'] =
 // Privacy metadata.
 
 $string['privacy:metadata:local_fm_catalogue'] =
-    'Virtual course records and their creation information.';
+    'Course catalogue entry records and their creation information.';
 
 $string['privacy:metadata:local_fm_assignment'] =
     'Instructor assignments and generated course metadata.';
 
 $string['privacy:metadata:createdby'] =
-    'The administrator who created the virtual course.';
+    'The administrator who created the course catalogue entry.';
 
 $string['privacy:metadata:userid'] =
     'The instructor assigned to the course.';
@@ -118,7 +118,7 @@ $string['privacy:metadata:instructorname'] =
     'The instructor name captured during assignment.';
 
 $string['privacy:metadata:catalogueid'] =
-    'The related virtual course.';
+    'The related course catalogue entry.';
 
 $string['privacy:metadata:courseid'] =
     'The generated LearningPlex course ID.';
@@ -181,7 +181,7 @@ $string['privacy:metadata:userenrolid'] =
     'The tracked instructor enrolment record.';
 
 $string['privacy:metadata:everassigned'] =
-    'Whether this virtual course has ever been assigned.';
+    'Whether this course catalogue entry has ever been assigned.';
 
 $string['privacy:metadata:origin'] =
     'Whether the relationship was generated or imported from an existing LearningPlex course.';
@@ -190,7 +190,7 @@ $string['privacy:metadata:origin'] =
 // Academic-year rollover.
 
 $string['rollovertask'] =
-    'Copy virtual courses for academic-year rollover';
+    'Copy course catalogue entries for academic-year rollover';
 
 $string['privacy:metadata:local_fm_rollover'] =
     'Academic-year activation and copy history; no administrator identity is recorded.';
@@ -223,7 +223,7 @@ $string['privacy:metadata:runid'] =
     'Rollover history record ID.';
 
 $string['privacy:metadata:sourceid'] =
-    'Source virtual course ID.';
+    'Source course catalogue entry ID.';
 
 $string['privacy:metadata:sourcepath'] =
     'Source category path.';
@@ -232,7 +232,7 @@ $string['privacy:metadata:targetpath'] =
     'Destination category path.';
 
 $string['privacy:metadata:targetid'] =
-    'Destination virtual course ID.';
+    'Destination course catalogue entry ID.';
 
 $string['privacy:metadata:message'] =
     'Copy outcome or validation message.';
@@ -281,3 +281,16 @@ $string['yearnotconfigured'] =
 
 $string['yearnoeligible'] =
     'No eligible year — check academic category names and semester structure';
+// Current semester configuration.
+
+$string['currentsemester'] =
+    'Current Semester';
+
+$string['currentsemester_desc'] =
+    'Select the current semester belonging to the active academic year. This semester will be selected by default throughout Faculty & Course Assignment. Save the academic year first when activating a new academic year.';
+
+$string['semesternotconfigured'] =
+    '-- Select current semester --';
+
+$string['semesterselectioninvalid'] =
+    'Select a valid semester belonging to the current academic year.';

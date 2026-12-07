@@ -15,73 +15,6 @@ if ($hassiteconfig) {
 
     if ($ADMIN->fulltree) {
 
-        $systemroles = [
-            0 => get_string('choose', $component),
-        ];
-
-        $courseroles = $systemroles;
-
-        foreach (get_all_roles() as $role) {
-
-            $levels = array_map(
-                'intval',
-                get_role_contextlevels($role->id)
-            );
-
-            $label = role_get_name($role)
-                . ' (' . $role->shortname . ')';
-
-            if (in_array(CONTEXT_SYSTEM, $levels, true)) {
-                $systemroles[$role->id] = $label;
-            }
-
-            if (in_array(CONTEXT_COURSE, $levels, true)) {
-                $courseroles[$role->id] = $label;
-            }
-        }
-
-        // Staff system roles.
-
-        $settings->add(new admin_setting_heading(
-            $component . '/systemheading',
-            get_string('systemroles', $component),
-            get_string('systemroles_desc', $component)
-        ));
-
-        foreach (['visiting', 'lab', 'teaching'] as $type) {
-
-            $key = $type . 'systemrole';
-
-            $settings->add(new admin_setting_configselect(
-                $component . '/' . $key,
-                get_string($key, $component),
-                get_string('role_desc', $component),
-                0,
-                $systemroles
-            ));
-        }
-
-        // Instructor enrolment roles.
-
-        $settings->add(new admin_setting_heading(
-            $component . '/courseheading',
-            get_string('courseroles', $component),
-            get_string('courseroles_desc', $component)
-        ));
-
-        foreach (['visiting', 'lab', 'teaching'] as $type) {
-
-            $key = $type . 'courserole';
-
-            $settings->add(new admin_setting_configselect(
-                $component . '/' . $key,
-                get_string($key, $component),
-                get_string('role_desc', $component),
-                0,
-                $courseroles
-            ));
-        }
-
         // Academic configuration.
 
         $settings->add(new admin_setting_heading(
@@ -112,7 +45,81 @@ if ($hassiteconfig) {
             ));
         }
 
-        // The native setting delegates to the transactional rollover service.
-        $settings->add(new \local_facultymanager\admin\current_year_setting());
+        // Current academic year.
+
+        $settings->add(
+            new \local_facultymanager\admin\current_year_setting()
+        );
+
+        // Current semester.
+
+        $settings->add(
+            new \local_facultymanager\admin\current_semester_setting()
+        );
+
+        // Fixed institutional roles.
+
+        $lines = [];
+
+        foreach (
+            \local_facultymanager\local\config::TYPES
+            as $type
+        ) {
+
+            $shortname =
+                \local_facultymanager\local\config::ROLE_SHORTNAMES[$type];
+
+            $system =
+                \local_facultymanager\local\config::role(
+                    $type,
+                    false,
+                    false
+                );
+
+            $course =
+                \local_facultymanager\local\config::role(
+                    $type,
+                    true,
+                    false
+                );
+
+            $lines[] = \html_writer::tag(
+                'li',
+                s(get_string(
+                    'fixedrole_status',
+                    $component,
+                    (object) [
+                        'role' => $shortname,
+
+                        'system' => get_string(
+                            $system
+                                ? 'fixedrole_ready'
+                                : 'fixedrole_missing',
+                            $component
+                        ),
+
+                        'course' => get_string(
+                            $course
+                                ? 'fixedrole_ready'
+                                : 'fixedrole_missing',
+                            $component
+                        ),
+                    ]
+                ))
+            );
+        }
+
+        $settings->add(new admin_setting_heading(
+            $component . '/fixedroles',
+
+            get_string('fixedroles', $component),
+
+            s(get_string('fixedroles_desc', $component))
+
+            . \html_writer::tag(
+                'ul',
+                implode('', $lines)
+            )
+        ));
     }
 }

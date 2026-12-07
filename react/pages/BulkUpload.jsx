@@ -873,7 +873,7 @@ export default function BulkUpload({
             <header className="lfm-page-header">
                 <h1>Bulk Course Upload</h1>
                 <p>
-                    Import reusable virtual courses, course
+                    Import reusable course catalogue entries, course
                     overviews and PNG images using CSV and ZIP files.
                 </p>
             </header>
@@ -970,12 +970,12 @@ export default function BulkUpload({
                         error={error}
                     >
                         {confirming && preview ? <>
-                            <p>Create <strong>{preview.summary.ready}</strong> virtual course(s), including their overviews and PNG images? Duplicate and invalid records will be skipped. Existing courses will not be overwritten. No actual LearningPlex courses will be created.</p>
+                            <p>Create <strong>{preview.summary.ready}</strong> course catalogue entries, including their overviews and PNG images? Duplicate and invalid records will be skipped. Existing courses will not be overwritten. No actual LearningPlex courses will be created.</p>
                             {preview.summary.invalidoverviews > 0 && <p className="text-danger">Records with invalid overviews will not be imported.</p>}
                             {preview.imagecheck?.missing > 0 && <p className="text-danger">Courses with missing images will not be imported.</p>}
                             {preview.imagecheck?.unused > 0 && <p>{preview.imagecheck.unused} unused image(s) will be ignored.</p>}
                             {preview.imagecheck?.invalid > 0 && <p className="text-danger">Invalid images will not be imported.</p>}
-                        </> : showCompletion && result ? <p>{result.summary.imported} virtual course(s) created. {result.summary.skipped} skipped. {result.summary.failed} failed. The complete import report is available on this page.</p> : null}
+                        </> : showCompletion && result ? <p>{result.summary.imported} course catalogue entries created. {result.summary.skipped} skipped. {result.summary.failed} failed. The complete import report is available on this page.</p> : null}
                     </ActionDialog>
                 )}
                 {/* Upload files */}
@@ -1245,7 +1245,7 @@ export default function BulkUpload({
                                     </strong>
                                     <p className="mb-0 mt-1">
                                         {result.summary.imported}
-                                        {' '}virtual course(s) created.
+                                        {' '}course catalogue entries created.
                                         {' '}{result.summary.skipped}
                                         {' '}skipped.
                                         {' '}{result.summary.failed}

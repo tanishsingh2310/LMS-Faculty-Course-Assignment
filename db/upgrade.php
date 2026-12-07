@@ -123,5 +123,26 @@ function xmldb_local_facultymanager_upgrade($oldversion): bool {
     if ($oldversion < 2026120408) {
         upgrade_plugin_savepoint(true, 2026120408, 'local', 'facultymanager');
     }
+    if ($oldversion < 2026120700) {
+
+        // Remove relationships to actual courses
+        // deleted before this observer was introduced.
+
+        \local_facultymanager\local\lifecycle::prune_missing();
+
+
+        // Enable existing institutional management roles.
+
+        \local_facultymanager\local\management_roles::grant();
+
+
+        upgrade_plugin_savepoint(
+            true,
+            2026120700,
+            'local',
+            'facultymanager'
+        );
+    }
+
     return true;
 }

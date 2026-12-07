@@ -279,16 +279,7 @@ export default function AssignedInstructors({
             });
 
 
-            setNotice(
-
-                result.otheractiveenrolment
-
-                    ? 'Assignment removed. Another active enrolment remains; independent access is unchanged.'
-
-                    : 'Assignment removed. The original course and its content have been retained.'
-
-            );
-
+            setNotice('Instructor relationship removed and the actual LMS course deleted. The Course Catalogue entry remains.');
 
             try {
 
@@ -519,7 +510,7 @@ export default function AssignedInstructors({
                 <p>
 
                     View instructors and individual courses
-                    generated from this virtual course.
+                    generated from this course catalogue entry.
 
                 </p>
 
@@ -595,7 +586,7 @@ export default function AssignedInstructors({
 
                                 <p className="lfm-profile-designation">
 
-                                    Virtual Course
+                                    Course Catalogue Entry
 
                                     {!course.active && ' · Archived'}
 
@@ -708,11 +699,10 @@ export default function AssignedInstructors({
                                     {' '}<strong>{pending.name}</strong>
                                     {' '}from
                                     {' '}<strong>{pending.fullname}</strong>?
-                                    The tracked enrolment will be suspended
-                                    and the role granted by this plugin
-                                    removed. The course, content and student
-                                    enrolments will remain. Other access
-                                    rights are unchanged.
+                                    This deletes the actual LMS course, its tracked enrolment,
+                                    and its assignment history. The Course Catalogue entry remains.
+                                    Courses containing other enrolments, grades or content are protected.
+                                    This action cannot be undone through this plugin.
 
                                 </p>
 
@@ -1043,16 +1033,6 @@ export default function AssignedInstructors({
 
                                                     <td>
 
-                                                        {row.assignmentstatus === 'unassigned' ? (
-
-                                                            <small className="text-muted">
-
-                                                                Reassign from Assign Courses
-
-                                                            </small>
-
-                                                        ) : (
-
                                                             <button
 
                                                                 type="button"
@@ -1073,7 +1053,7 @@ export default function AssignedInstructors({
 
                                                                 title={
                                                                     row.canunassign
-                                                                        ? 'Suspend tracked enrolment'
+                                                                        ? 'Delete actual course and instructor relationship'
                                                                         : 'Administrator review required'
                                                                 }
 
@@ -1089,15 +1069,11 @@ export default function AssignedInstructors({
 
                                                                 <UserMinus size={15} />
 
-                                                                Unassign
+                                                                {row.assignmentstatus === 'unassigned' ? 'Delete Old Course' : 'Unassign'}
 
                                                             </button>
 
-                                                        )}
-
-
-                                                        {row.assignmentstatus !== 'unassigned'
-                                                            && !row.canunassign
+                                                        {!row.canunassign
                                                             && (
 
                                                                 <small className="d-block text-muted">
@@ -1110,7 +1086,7 @@ export default function AssignedInstructors({
 
                                                                             ? 'Existing enrolment — manage in LearningPlex'
 
-                                                                            : 'Ownership review required'
+                                                                            : 'Course content, ownership or permission review required'
 
                                                                     }
 
@@ -1262,12 +1238,10 @@ export default function AssignedInstructors({
 
                     <div className="alert alert-info mb-0">
 
-                        Unassignment retains the original LearningPlex course.
-                        Reassignment restores the tracked enrolment when eligible.
-                        Other access rights are unchanged.
-                        Generated summaries are assignment snapshots.
-                        Imported overviews are extracted snapshots;
-                        existing course summaries and enrolments are not changed.
+                        Unassignment deletes an eligible plugin-generated actual course and removes its
+                        instructor relationship. The Course Catalogue entry is retained for a fresh assignment.
+                        Imported, shared or non-empty courses require administrator review. Native course deletion
+                        also removes the relationship. Deleted relationships no longer appear in assignment history.
 
                         {!live && (
 

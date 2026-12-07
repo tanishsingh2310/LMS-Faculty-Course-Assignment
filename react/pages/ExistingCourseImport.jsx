@@ -43,9 +43,7 @@ import {
 
 import './ExistingCourseImport.css';
 
-
 const DEFAULT_QUERY = {
-
     search: '',
     category: '',
     status: 'all',
@@ -53,26 +51,16 @@ const DEFAULT_QUERY = {
     direction: 'asc',
     page: 0,
     pagesize: 20
-
 };
-
 
 const labels = {
-
     ready: 'Ready',
-
     review: 'Review required',
-
     blocked: 'Blocked',
-
     existing: 'Already registered',
-
     imported: 'Imported',
-
     failed: 'Failed'
-
 };
-
 
 function editable(group, edit) {
 
@@ -83,16 +71,13 @@ function editable(group, edit) {
         return false;
     }
 
-
     if (group.status === 'review' && !edit?.reviewed) {
         return false;
     }
 
-
     if (group.catalogueid) {
         return true;
     }
-
 
     try {
 
@@ -106,14 +91,12 @@ function editable(group, edit) {
 
     }
 
-
     return Boolean(
         edit?.image
         || Number(edit?.imageid ?? group.imageid)
     );
 
 }
-
 
 function csvCell(value) {
 
@@ -123,15 +106,12 @@ function csvCell(value) {
         /^\s*[=+\-@＝＋－＠]/.test(text)
         || /^[\t\r\n]/.test(text)
     ) {
-
         text = "'" + text;
-
     }
 
     return `"${text.replace(/"/g, '""')}"`;
 
 }
-
 
 function downloadReport(groups, results) {
 
@@ -143,12 +123,11 @@ function downloadReport(groups, results) {
         'newlinks',
         'alreadylinked',
         'status',
-        'createdvirtual',
+        'createdcatalogue',
         'registeredlinks',
         'details'
 
     ]];
-
 
     for (const group of groups) {
 
@@ -183,7 +162,6 @@ function downloadReport(groups, results) {
 
     }
 
-
     const url = URL.createObjectURL(
 
         new Blob(
@@ -203,7 +181,6 @@ function downloadReport(groups, results) {
 
     );
 
-
     const a = document.createElement('a');
 
     a.href = url;
@@ -221,7 +198,6 @@ function downloadReport(groups, results) {
 
 }
 
-
 function GroupDetails({
     group,
     edit,
@@ -238,16 +214,13 @@ function GroupDetails({
 
     const file = edit?.image ?? null;
 
-
     const disabled = busy
         || ['blocked', 'existing', 'imported', 'failed']
             .includes(group.status);
 
-
     return (
 
         <div className="lfm-migration-detail">
-
 
             {group.issues.length > 0 && (
 
@@ -269,7 +242,6 @@ function GroupDetails({
 
             )}
 
-
             {group.warnings.length > 0 && (
 
                 <div className="alert alert-warning">
@@ -290,7 +262,6 @@ function GroupDetails({
 
             )}
 
-
             <h3 className="h6">
 
                 Existing LearningPlex Courses
@@ -298,40 +269,28 @@ function GroupDetails({
 
             </h3>
 
-
             <div className="lfm-migration-sources">
 
                 {group.sources.map(source => (
 
                     <section
-
                         key={source.id}
-
                         className="lfm-migration-source"
-
                     >
 
-                        <strong>
-                            {source.fullname}
-                        </strong>
+                        <strong>{source.fullname}</strong>
 
                         <div className="small text-muted">
                             {source.shortname}
                         </div>
 
-
                         {source.url && (
 
                             <a
-
                                 href={source.url}
-
                                 target="_blank"
-
                                 rel="noopener noreferrer"
-
                                 className="small lfm-inline-button"
-
                             >
 
                                 <ExternalLink size={14} />
@@ -341,7 +300,6 @@ function GroupDetails({
                             </a>
 
                         )}
-
 
                         {source.instructors.length ? (
 
@@ -379,13 +337,10 @@ function GroupDetails({
 
                         )}
 
-
                         <details>
 
                             <summary>
-
                                 View proposed overview
-
                             </summary>
 
                             <div className="lfm-overview-text mt-2">
@@ -395,7 +350,6 @@ function GroupDetails({
                             </div>
 
                         </details>
-
 
                         <p className="small text-muted mb-0 mt-2">
 
@@ -417,12 +371,11 @@ function GroupDetails({
 
             </div>
 
-
             {group.catalogueid ? (
 
                 <div className="alert alert-info mb-0">
 
-                    The virtual course already exists
+                    The course catalogue entry already exists
 
                     {group.archived ? ' and is archived' : ''}.
 
@@ -440,17 +393,11 @@ function GroupDetails({
 
                         <label>Course Overview *</label>
 
-
                         <select
-
                             className="form-select"
-
                             aria-label="Choose a source overview"
-
                             disabled={disabled}
-
                             value=""
-
                             onChange={event => {
 
                                 const source = group.sources.find(
@@ -463,17 +410,13 @@ function GroupDetails({
                                 if (source) {
 
                                     update({
-
                                         overview: source.overview,
-
                                         reviewed: false
-
                                     });
 
                                 }
 
                             }}
-
                         >
 
                             <option value="">
@@ -483,19 +426,13 @@ function GroupDetails({
 
                             </option>
 
-
                             {group.sources
-
                                 .filter(source => source.overview)
-
                                 .map(source => (
 
                                     <option
-
                                         key={source.id}
-
                                         value={source.id}
-
                                     >
 
                                         {source.shortname}
@@ -503,26 +440,17 @@ function GroupDetails({
                                     </option>
 
                                 ))
-
                             }
 
                         </select>
 
-
                         <textarea
-
                             aria-label="Course Overview"
-
                             className="form-control lfm-overview-input"
-
                             rows={5}
-
                             maxLength={MAX_OVERVIEW_LENGTH}
-
                             value={overview}
-
                             disabled={disabled}
-
                             onChange={event => update({
 
                                 overview: event.target.value,
@@ -530,9 +458,7 @@ function GroupDetails({
                                 reviewed: false
 
                             })}
-
                         />
-
 
                         <small className="text-muted">
 
@@ -550,22 +476,15 @@ function GroupDetails({
 
                     </div>
 
-
                     <div className="lfm-form-field">
 
                         <label>Course Image *</label>
 
-
                         <select
-
                             className="form-select"
-
                             aria-label="Source course image"
-
                             value={file ? 0 : imageid}
-
                             disabled={disabled}
-
                             onChange={event => update({
 
                                 imageid: Number(event.target.value),
@@ -575,7 +494,6 @@ function GroupDetails({
                                 reviewed: false
 
                             })}
-
                         >
 
                             <option value={0}>
@@ -584,33 +502,27 @@ function GroupDetails({
 
                             </option>
 
-
                             {group.images.map(image => (
 
                                 <option
-
                                     key={image.id}
-
                                     value={image.id}
-
                                 >
 
                                     {image.course}
-
                                     {' — '}
-
                                     {image.name}
 
                                     {image.mime === 'image/jpeg'
                                         ? ' (convert to PNG)'
-                                        : ''}
+                                        : ''
+                                    }
 
                                 </option>
 
                             ))}
 
                         </select>
-
 
                         <label className="small">
 
@@ -619,19 +531,12 @@ function GroupDetails({
 
                         </label>
 
-
                         <input
-
                             aria-label="Replacement course image"
-
                             type="file"
-
                             accept=".png,image/png"
-
                             className="form-control"
-
                             disabled={disabled}
-
                             onChange={event => {
 
                                 const selected =
@@ -640,7 +545,6 @@ function GroupDetails({
                                 event.target.value = '';
 
                                 if (!selected) return;
-
 
                                 if (
 
@@ -662,7 +566,6 @@ function GroupDetails({
 
                                 }
 
-
                                 update({
 
                                     image: selected,
@@ -674,9 +577,7 @@ function GroupDetails({
                                 });
 
                             }}
-
                         />
-
 
                         {file && (
 
@@ -687,13 +588,9 @@ function GroupDetails({
                                 {' '}
 
                                 <button
-
                                     type="button"
-
                                     className="btn btn-sm btn-outline-secondary"
-
                                     disabled={disabled}
-
                                     onClick={() => update({
 
                                         image: null,
@@ -701,7 +598,6 @@ function GroupDetails({
                                         reviewed: false
 
                                     })}
-
                                 >
 
                                     Remove
@@ -711,7 +607,6 @@ function GroupDetails({
                             </div>
 
                         )}
-
 
                         <small className="text-muted">
 
@@ -728,34 +623,21 @@ function GroupDetails({
 
             )}
 
-
             {group.status === 'review' && (
 
-                <label className="
-                    form-check
-                    d-flex
-                    gap-2
-                    align-items-start
-                ">
+                <label className="form-check d-flex gap-2 align-items-start">
 
                     <input
-
                         type="checkbox"
-
                         className="form-check-input"
-
                         checked={Boolean(edit?.reviewed)}
-
                         disabled={disabled}
-
                         onChange={event => update({
 
                             reviewed: event.target.checked
 
                         })}
-
                     />
-
 
                     <span>
 
@@ -775,39 +657,28 @@ function GroupDetails({
 
 }
 
-
 export default function ExistingCourseImport({
 
     api,
-
     initialYearId = '',
-
     initialSemesterId = '',
-
     initialArchived = false
 
 }) {
 
     const [years, setYears] = useState([]);
-
     const [yearId, setYearId] = useState('');
-
     const [semesterId, setSemesterId] = useState('');
 
     const [categories, setCategories] = useState([]);
-
     const [scanCategory, setScanCategory] = useState('');
 
     const [groups, setGroups] = useState([]);
-
     const [scanned, setScanned] = useState(false);
-
     const [sourcecount, setSourcecount] = useState(0);
 
     const [edits, setEdits] = useState({});
-
     const [selected, setSelected] = useState(new Set());
-
     const [expanded, setExpanded] = useState(new Set());
 
     const [query, setQuery] = useState({
@@ -815,22 +686,16 @@ export default function ExistingCourseImport({
     });
 
     const [results, setResults] = useState({});
-
     const [loading, setLoading] = useState(true);
-
     const [categoryLoading, setCategoryLoading] = useState(false);
 
     const [busy, setBusy] = useState(false);
-
     const [dialog, setDialog] = useState(null);
-
     const [progress, setProgress] = useState('');
-
 
     const running = useRef(false);
 
     const mounted = useRef(true);
-
 
     useEffect(() => {
 
@@ -842,53 +707,58 @@ export default function ExistingCourseImport({
 
     }, []);
 
-
     useEffect(() => {
 
         let active = true;
 
         api('academic')
-
             .then(data => {
 
                 if (!active) return;
 
                 setYears(data.years);
 
+                const year =
 
-                const year = data.years.find(
+                    data.years.find(
 
-                    item => String(item.id) === String(initialYearId)
+                        item => String(item.id) ===
+                            String(initialYearId)
 
-                ) || data.years.find(
+                    )
 
-                    item => Number(item.id) === Number(data.currentyearid)
+                    || data.years.find(
 
-                );
+                        item => Number(item.id) ===
+                            Number(data.currentyearid)
 
+                    );
+
+                const semester =
+
+                    year?.semesters.find(
+
+                        item => String(item.id) ===
+                            String(initialSemesterId)
+
+                    )
+
+                    || year?.semesters.find(
+
+                        item => Number(item.id) ===
+                            Number(data.currentsemesterid)
+
+                    );
 
                 setYearId(
                     year ? String(year.id) : ''
                 );
 
-
                 setSemesterId(
-
-                    year?.semesters.some(
-
-                        semester => String(semester.id)
-                            === String(initialSemesterId)
-
-                    )
-
-                        ? String(initialSemesterId)
-
-                        : ''
-
+                    semester ? String(semester.id) : ''
                 );
 
             })
-
             .catch(error => {
 
                 if (active) {
@@ -901,7 +771,6 @@ export default function ExistingCourseImport({
                 }
 
             })
-
             .finally(() => {
 
                 if (active) {
@@ -910,26 +779,22 @@ export default function ExistingCourseImport({
 
             });
 
-
         return () => {
             active = false;
         };
 
     }, [api, initialYearId, initialSemesterId]);
 
-
     useEffect(() => {
 
         let active = true;
 
         setCategories([]);
-
         setScanCategory('');
 
         setCategoryLoading(
             Boolean(yearId && semesterId)
         );
-
 
         if (yearId && semesterId) {
 
@@ -940,7 +805,6 @@ export default function ExistingCourseImport({
                 semesterid: Number(semesterId)
 
             })
-
                 .then(data => {
 
                     if (active) {
@@ -948,7 +812,6 @@ export default function ExistingCourseImport({
                     }
 
                 })
-
                 .catch(error => {
 
                     if (active) {
@@ -961,7 +824,6 @@ export default function ExistingCourseImport({
                     }
 
                 })
-
                 .finally(() => {
 
                     if (active) {
@@ -972,13 +834,11 @@ export default function ExistingCourseImport({
 
         }
 
-
         return () => {
             active = false;
         };
 
     }, [api, yearId, semesterId]);
-
 
     const backPath = cataloguePath(
 
@@ -990,27 +850,20 @@ export default function ExistingCourseImport({
 
     );
 
-
     const clear = () => {
 
         setGroups([]);
-
         setScanned(false);
-
         setSourcecount(0);
 
         setSelected(new Set());
-
         setEdits({});
-
         setExpanded(new Set());
-
         setResults({});
 
         setQuery({ ...DEFAULT_QUERY });
 
     };
-
 
     function updateEdit(id, values) {
 
@@ -1025,7 +878,6 @@ export default function ExistingCourseImport({
 
         }));
 
-
         setSelected(previous => {
 
             const next = new Set(previous);
@@ -1037,7 +889,6 @@ export default function ExistingCourseImport({
         });
 
     }
-
 
     const displayed = useMemo(() =>
 
@@ -1052,7 +903,6 @@ export default function ExistingCourseImport({
         [groups, results]
 
     );
-
 
     const filtered = useMemo(() =>
 
@@ -1110,30 +960,27 @@ export default function ExistingCourseImport({
 
     );
 
-
     const paged = pageRows(
-
         filtered,
         query.page,
         query.pagesize
-
     );
-
 
     const eligible = displayed.filter(
         group => editable(group, edits[group.id])
     );
 
-
     const chosen = eligible.filter(
         group => selected.has(group.id)
     );
 
-
     const hidden = chosen.filter(
-        group => !filtered.some(item => item.id === group.id)
-    ).length;
 
+        group => !filtered.some(
+            item => item.id === group.id
+        )
+
+    ).length;
 
     const updateQuery = values => setQuery(previous => ({
 
@@ -1145,14 +992,11 @@ export default function ExistingCourseImport({
 
     }));
 
-
     const filters = [
 
         {
             key: 'category',
-
             label: 'Category',
-
             value: query.category,
 
             options: optionsFor(
@@ -1167,9 +1011,7 @@ export default function ExistingCourseImport({
 
         {
             key: 'status',
-
             label: 'Import Status',
-
             value: query.status,
 
             options: [
@@ -1188,22 +1030,25 @@ export default function ExistingCourseImport({
 
     ];
 
-
     async function scan() {
 
-        if (running.current || !yearId || !semesterId) {
+        if (
+            running.current
+            || !yearId
+            || !semesterId
+        ) {
             return;
         }
-
 
         running.current = true;
 
         setBusy(true);
 
-        setDialog({ type: 'scanning' });
+        setDialog({
+            type: 'scanning'
+        });
 
         clear();
-
 
         try {
 
@@ -1217,9 +1062,7 @@ export default function ExistingCourseImport({
 
             });
 
-
             if (!mounted.current) return;
-
 
             setGroups(data.groups);
 
@@ -1227,24 +1070,23 @@ export default function ExistingCourseImport({
 
             setScanned(true);
 
-
             setSelected(
 
                 new Set(
 
                     data.groups
-
                         .filter(group =>
-                            group.status === 'ready'
-                            && editable(group)
-                        )
 
+                            group.status === 'ready'
+
+                            && editable(group)
+
+                        )
                         .map(group => group.id)
 
                 )
 
             );
-
 
             setDialog(null);
 
@@ -1253,8 +1095,11 @@ export default function ExistingCourseImport({
             if (mounted.current) {
 
                 setDialog({
+
                     type: 'error',
+
                     text: error.message
+
                 });
 
             }
@@ -1271,23 +1116,19 @@ export default function ExistingCourseImport({
 
     }
 
-
     async function performImport() {
 
         if (running.current || !chosen.length) {
             return;
         }
 
-
         running.current = true;
 
         setBusy(true);
 
-
         const report = {};
 
         let done = 0;
-
 
         try {
 
@@ -1295,14 +1136,11 @@ export default function ExistingCourseImport({
 
                 if (!mounted.current) break;
 
-
                 setProgress(
                     `Processing ${done + 1} of ${chosen.length}: ${group.fullname}`
                 );
 
-
                 const edit = edits[group.id] || {};
-
 
                 try {
 
@@ -1333,7 +1171,6 @@ export default function ExistingCourseImport({
 
                     });
 
-
                     report[group.id] = {
 
                         ...data,
@@ -1362,24 +1199,28 @@ export default function ExistingCourseImport({
 
                 }
 
-
                 done++;
 
             }
 
-
             if (mounted.current) {
 
                 setResults(previous => ({
+
                     ...previous,
+
                     ...report
+
                 }));
 
                 setSelected(new Set());
 
                 setDialog({
+
                     type: 'complete',
+
                     report
+
                 });
 
             }
@@ -1400,7 +1241,6 @@ export default function ExistingCourseImport({
 
     }
 
-
     function toggleGroup(id) {
 
         setExpanded(previous => {
@@ -1416,7 +1256,6 @@ export default function ExistingCourseImport({
         });
 
     }
-
 
     function toggleSelected(id, checked) {
 
@@ -1434,7 +1273,6 @@ export default function ExistingCourseImport({
 
     }
 
-
     return (
 
         <>
@@ -1446,7 +1284,6 @@ export default function ExistingCourseImport({
                 backPath={backPath}
 
             />
-
 
             <header className="lfm-page-header">
 
@@ -1462,14 +1299,13 @@ export default function ExistingCourseImport({
 
                 <p>
 
-                    Populate the virtual catalogue and register
+                    Populate the course catalogue and register
                     existing instructor relationships without
                     creating or changing LearningPlex courses.
 
                 </p>
 
             </header>
-
 
             <div className="lfm-catalogue-page">
 
@@ -1499,7 +1335,17 @@ export default function ExistingCourseImport({
 
                             setYearId(value);
 
-                            setSemesterId('');
+                            const year = years.find(
+                                item => String(item.id) === String(value)
+                            );
+
+                            const semester = year?.semesters.find(
+                                item => item.iscurrent
+                            );
+
+                            setSemesterId(
+                                semester ? String(semester.id) : ''
+                            );
 
                         }}
 
@@ -1514,7 +1360,6 @@ export default function ExistingCourseImport({
                     />
 
                 )}
-
 
                 <section className="lfm-assignment-panel">
 
@@ -1533,15 +1378,15 @@ export default function ExistingCourseImport({
                             <p>
 
                                 Match category and full name,
-                                then review the proposed virtual
-                                courses and existing instructor links.
+                                then review the proposed course
+                                catalogue entries and existing
+                                instructor links.
 
                             </p>
 
                         </div>
 
                     </div>
-
 
                     <div className="lfm-form-field">
 
@@ -1550,7 +1395,6 @@ export default function ExistingCourseImport({
                             Scan Category
 
                         </label>
-
 
                         <select
 
@@ -1561,9 +1405,13 @@ export default function ExistingCourseImport({
                             value={scanCategory}
 
                             disabled={
+
                                 busy
+
                                 || categoryLoading
+
                                 || !semesterId
+
                             }
 
                             onChange={event => {
@@ -1582,15 +1430,11 @@ export default function ExistingCourseImport({
 
                             </option>
 
-
                             {categories.map(category => (
 
                                 <option
-
                                     key={category.id}
-
                                     value={category.id}
-
                                 >
 
                                     {category.path}
@@ -1601,7 +1445,6 @@ export default function ExistingCourseImport({
 
                         </select>
 
-
                         <small className="text-muted">
 
                             Includes subcategories. For large semesters,
@@ -1611,7 +1454,6 @@ export default function ExistingCourseImport({
                         </small>
 
                     </div>
-
 
                     <div className="alert alert-info mt-3">
 
@@ -1635,7 +1477,6 @@ export default function ExistingCourseImport({
 
                     </div>
 
-
                     <button
 
                         type="button"
@@ -1643,11 +1484,17 @@ export default function ExistingCourseImport({
                         className="btn btn-primary lfm-inline-button"
 
                         disabled={
+
                             busy
+
                             || loading
+
                             || categoryLoading
+
                             || !yearId
+
                             || !semesterId
+
                         }
 
                         onClick={scan}
@@ -1661,7 +1508,6 @@ export default function ExistingCourseImport({
                     </button>
 
                 </section>
-
 
                 {scanned && (
 
@@ -1677,14 +1523,13 @@ export default function ExistingCourseImport({
 
                                 </h2>
 
-
                                 <p className="small text-muted mb-0">
 
                                     {sourcecount} existing courses
 
                                     {' · '}
 
-                                    {groups.length} virtual course groups
+                                    {groups.length} course catalogue groups
 
                                     {' · '}
 
@@ -1699,7 +1544,6 @@ export default function ExistingCourseImport({
                                 </p>
 
                             </div>
-
 
                             <button
 
@@ -1722,7 +1566,6 @@ export default function ExistingCourseImport({
                             </button>
 
                         </div>
-
 
                         <TableControls
 
@@ -1749,7 +1592,6 @@ export default function ExistingCourseImport({
                             disabled={busy}
 
                         />
-
 
                         <div className="lfm-migration-selection">
 
@@ -1785,7 +1627,6 @@ export default function ExistingCourseImport({
 
                             </button>
 
-
                             <button
 
                                 type="button"
@@ -1802,30 +1643,22 @@ export default function ExistingCourseImport({
 
                             </button>
 
-
                             <span className="small text-muted">
 
                                 {chosen.length} selected
 
                                 {hidden
                                     ? ` (${hidden} hidden by filters)`
-                                    : ''}
+                                    : ''
+                                }
 
                             </span>
 
                         </div>
 
-
                         <div className="table-responsive">
 
-                            <table className="
-                                table
-                                table-hover
-                                align-middle
-                                mb-0
-                                lfm-staff-table
-                                lfm-migration-table
-                            ">
+                            <table className="table table-hover align-middle mb-0 lfm-staff-table lfm-migration-table">
 
                                 <thead>
 
@@ -1870,13 +1703,11 @@ export default function ExistingCourseImport({
 
                                         ))}
 
-
                                         <th scope="col">Review</th>
 
                                     </tr>
 
                                 </thead>
-
 
                                 <tbody>
 
@@ -1897,19 +1728,25 @@ export default function ExistingCourseImport({
                                                         aria-label={`Select ${group.fullname}`}
 
                                                         checked={
+
                                                             selected.has(group.id)
+
                                                             && editable(
                                                                 group,
                                                                 edits[group.id]
                                                             )
+
                                                         }
 
                                                         disabled={
+
                                                             busy
+
                                                             || !editable(
                                                                 group,
                                                                 edits[group.id]
                                                             )
+
                                                         }
 
                                                         onChange={event =>
@@ -1923,15 +1760,11 @@ export default function ExistingCourseImport({
 
                                                 </td>
 
-
                                                 <td>
 
                                                     <strong>
-
                                                         {group.fullname}
-
                                                     </strong>
-
 
                                                     {group.catalogueid > 0 && (
 
@@ -1941,7 +1774,8 @@ export default function ExistingCourseImport({
 
                                                             {group.archived
                                                                 ? ' · Archived'
-                                                                : ''}
+                                                                : ''
+                                                            }
 
                                                         </small>
 
@@ -1949,20 +1783,13 @@ export default function ExistingCourseImport({
 
                                                 </td>
 
-
                                                 <td>
-
                                                     {group.categorypath}
-
                                                 </td>
-
 
                                                 <td>
-
                                                     {group.sourcecount}
-
                                                 </td>
-
 
                                                 <td>
 
@@ -1976,12 +1803,12 @@ export default function ExistingCourseImport({
 
                                                 </td>
 
-
                                                 <td>
 
                                                     <span className={
 
                                                         group.status === 'blocked'
+
                                                         || group.status === 'failed'
 
                                                             ? 'text-danger'
@@ -1991,6 +1818,7 @@ export default function ExistingCourseImport({
                                                                 ? 'text-warning'
 
                                                                 : group.status === 'ready'
+
                                                                     || group.status === 'imported'
 
                                                                     ? 'text-success'
@@ -2003,7 +1831,6 @@ export default function ExistingCourseImport({
 
                                                     </span>
 
-
                                                     {results[group.id]?.message && (
 
                                                         <small className="d-block">
@@ -2015,7 +1842,6 @@ export default function ExistingCourseImport({
                                                     )}
 
                                                 </td>
-
 
                                                 <td>
 
@@ -2050,7 +1876,6 @@ export default function ExistingCourseImport({
                                                 </td>
 
                                             </tr>
-
 
                                             {expanded.has(group.id) && (
 
@@ -2092,12 +1917,14 @@ export default function ExistingCourseImport({
 
                                     ))}
 
-
                                     {!paged.rows.length && (
 
                                         <tr>
 
-                                            <td colSpan={7} className="lfm-empty">
+                                            <td
+                                                colSpan={7}
+                                                className="lfm-empty"
+                                            >
 
                                                 No matching course groups.
 
@@ -2112,7 +1939,6 @@ export default function ExistingCourseImport({
                             </table>
 
                         </div>
-
 
                         <Pagination
 
@@ -2135,7 +1961,6 @@ export default function ExistingCourseImport({
 
                         />
 
-
                         <div className="lfm-migration-selection">
 
                             <button
@@ -2153,7 +1978,6 @@ export default function ExistingCourseImport({
                                 View Catalogue
 
                             </button>
-
 
                             <button
 
@@ -2182,7 +2006,6 @@ export default function ExistingCourseImport({
                 )}
 
             </div>
-
 
             {dialog && (
 
@@ -2213,17 +2036,25 @@ export default function ExistingCourseImport({
                     onClose={() => setDialog(null)}
 
                     onConfirm={
+
                         dialog.type === 'confirm'
+
                             ? performImport
+
                             : undefined
+
                     }
 
                     confirmLabel="Confirm Import"
 
                     error={
+
                         dialog.type === 'error'
+
                             ? dialog.text
+
                             : ''
+
                     }
 
                 >
@@ -2239,7 +2070,6 @@ export default function ExistingCourseImport({
 
                     )}
 
-
                     {dialog.type === 'confirm' && (
 
                         <>
@@ -2247,11 +2077,15 @@ export default function ExistingCourseImport({
                             <p>
 
                                 Register {chosen.length} reviewed
-                                virtual course group(s) and up to
+                                course catalogue group(s) and up to
 
                                 {' '}{chosen.reduce(
-                                    (total, group) => total + group.newlinks,
+
+                                    (total, group) =>
+                                        total + group.newlinks,
+
                                     0
+
                                 )}
 
                                 {' '}existing instructor relationship(s)?
@@ -2260,7 +2094,6 @@ export default function ExistingCourseImport({
                                 be created, suspended or modified.
 
                             </p>
-
 
                             <ul>
 
@@ -2280,7 +2113,6 @@ export default function ExistingCourseImport({
 
                             </ul>
 
-
                             <p>
 
                                 Each group is checked again immediately
@@ -2293,7 +2125,6 @@ export default function ExistingCourseImport({
 
                     )}
 
-
                     {dialog.type === 'complete' && (
 
                         <>
@@ -2303,21 +2134,27 @@ export default function ExistingCourseImport({
                                 <strong>
 
                                     {Object.values(dialog.report).reduce(
+
                                         (total, result) =>
                                             total + (result.created || 0),
+
                                         0
+
                                     )}
 
                                 </strong>
 
-                                {' '}virtual courses created;
+                                {' '}course catalogue entries created;
 
                                 {' '}<strong>
 
                                     {Object.values(dialog.report).reduce(
+
                                         (total, result) =>
                                             total + (result.linked || 0),
+
                                         0
+
                                     )}
 
                                 </strong>
@@ -2326,11 +2163,12 @@ export default function ExistingCourseImport({
 
                             </p>
 
-
                             <p>
 
                                 {Object.values(dialog.report).filter(
+
                                     result => result.status === 'failed'
+
                                 ).length}
 
                                 {' '}group(s) failed.

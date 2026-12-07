@@ -1,8 +1,5 @@
-import React, {
-    useState,
-    useEffect,
-    useMemo
-} from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
+
 import {
     Plus,
     Upload,
@@ -11,139 +8,287 @@ import {
     FolderOpen,
     Copy
 } from 'lucide-react';
+
 import Breadcrumb from '../components/Breadcrumb';
 import ActionDialog from '../components/ActionDialog';
 import AcademicFilters from '../components/AcademicFilters';
+
 import CatalogueTree, {
     countCatalogueCourses
 } from '../components/CatalogueTree';
+
 import { navigate } from '../utils/navigation';
 import { cataloguePath } from '../utils/catalogueRoutes';
 import { TableControls } from '../components/TableControls';
-import { categoryOptions, filterCourseTree, option, treeSortOptions } from '../utils/listTools';
-const DEFAULT_FILTERS = { search: '', category: '', status: 'active', assignments: 'all', sort: 'name-asc' };
-const sortOptions = [...treeSortOptions,
-    option('count-desc', 'Most Assigned Instructors'), option('count-asc', 'Fewest Assigned Instructors'),
-    option('created-desc', 'Newest Courses'), option('created-asc', 'Oldest Courses')];
-// ==================================================
-// COURSE CATALOGUE PAGE
-// ==================================================
+
+import {
+    categoryOptions,
+    filterCourseTree,
+    option,
+    treeSortOptions
+} from '../utils/listTools';
+
+const DEFAULT_FILTERS = {
+    search: '',
+    category: '',
+    status: 'active',
+    assignments: 'all',
+    sort: 'name-asc'
+};
+
+const sortOptions = [
+
+    ...treeSortOptions,
+
+    option('count-desc', 'Most Assigned Instructors'),
+    option('count-asc', 'Fewest Assigned Instructors'),
+    option('created-desc', 'Newest Courses'),
+    option('created-asc', 'Oldest Courses')
+
+];
+
 export default function CourseCatalogue({
+
     api,
     initialYearId = '',
     initialSemesterId = '',
     initialArchived = false
+
 }) {
+
     const [years, setYears] = useState([]);
     const [yearId, setYearId] = useState('');
     const [semesterId, setSemesterId] = useState('');
-    const [filters, setFilters] = useState({ ...DEFAULT_FILTERS, status: initialArchived ? 'all' : 'active' });
+
+    const [filters, setFilters] = useState({
+        ...DEFAULT_FILTERS,
+        status: initialArchived ? 'all' : 'active'
+    });
+
     const includeArchived = filters.status !== 'active';
-    const updateFilter = (key, value) => setFilters(previous => ({ ...previous, [key]: value }));
+
+    const updateFilter = (key, value) =>
+        setFilters(previous => ({
+            ...previous,
+            [key]: value
+        }));
+
     const [nodes, setNodes] = useState([]);
-    const [academicLoading, setAcademicLoading] =
-        useState(true);
-    const [treeLoading, setTreeLoading] =
-        useState(false);
-    const [academicError, setAcademicError] =
-        useState('');
+    const [academicLoading, setAcademicLoading] = useState(true);
+    const [treeLoading, setTreeLoading] = useState(false);
+    const [academicError, setAcademicError] = useState('');
     const [error, setError] = useState('');
     const [notice, setNotice] = useState('');
     const [pending, setPending] = useState(null);
     const [busy, setBusy] = useState(false);
 
-    // Load academic year and semester options.
     useEffect(() => {
+
         let active = true;
+
         setAcademicLoading(true);
         setAcademicError('');
+
         api('academic')
             .then(data => {
+
                 if (!active) return;
+
                 setYears(data.years);
+
                 const selectedYear = data.years.find(
-                    year => String(year.id)
-                        === String(initialYearId)
+
+                    year => String(year.id) === String(initialYearId)
+
                 ) || data.years.find(
-                    year => Number(year.id)
-                        === Number(data.currentyearid)
+
+                    year => Number(year.id) === Number(data.currentyearid)
+
                 );
-                setYearId(
-                    selectedYear
-                        ? String(selectedYear.id)
-                        : ''
-                );
+
                 const selectedSemester =
                     selectedYear?.semesters.find(
-                        semester => String(semester.id)
-                            === String(initialSemesterId)
+
+                        semester => String(semester.id) ===
+                            String(initialSemesterId)
+
+                    ) || selectedYear?.semesters.find(
+
+                        semester => Number(semester.id) ===
+                            Number(data.currentsemesterid)
+
                     );
-                setSemesterId(
-                    selectedSemester
-                        ? String(selectedSemester.id)
-                        : ''
+
+                setYearId(
+                    selectedYear ? String(selectedYear.id) : ''
                 );
+
+                setSemesterId(
+                    selectedSemester ? String(selectedSemester.id) : ''
+                );
+
             })
             .catch(err => {
-                if (active) setAcademicError(err.message);
+
+                if (active) {
+                    setAcademicError(err.message);
+                }
+
             })
             .finally(() => {
-                if (active) setAcademicLoading(false);
+
+                if (active) {
+                    setAcademicLoading(false);
+                }
+
             });
+
         return () => {
             active = false;
         };
+
     }, [api, initialYearId, initialSemesterId]);
-    // Retrieve virtual courses.
+
     useEffect(() => {
+
         if (!yearId || !semesterId) {
+
             setNodes([]);
             setTreeLoading(false);
+
             return;
         }
+
         let active = true;
+
         setTreeLoading(true);
         setNodes([]);
         setError('');
+
         api('catalogue', {
+
             yearid: Number(yearId),
             semesterid: Number(semesterId),
             includearchived: true
+
         })
             .then(data => {
-                if (active) setNodes(data.nodes);
+
+                if (active) {
+                    setNodes(data.nodes);
+                }
+
             })
             .catch(err => {
-                if (active) setError(err.message);
+
+                if (active) {
+                    setError(err.message);
+                }
+
             })
             .finally(() => {
-                if (active) setTreeLoading(false);
+
+                if (active) {
+                    setTreeLoading(false);
+                }
+
             });
+
         return () => {
             active = false;
         };
-    }, [
-        api,
-        yearId,
-        semesterId
-    ]);
-    const filteredNodes = useMemo(() => filterCourseTree(nodes, {
-        ...filters,
-        predicate: course => (filters.status === 'all' || (filters.status === 'active' ? course.active : !course.active)) &&
-            (filters.assignments === 'all' || (filters.assignments === 'with' ? Number(course.assignmentcount || 0) > 0 : Number(course.assignmentcount || 0) === 0))
-    }), [nodes, filters]);
+
+    }, [api, yearId, semesterId]);
+
+    const filteredNodes = useMemo(() =>
+
+        filterCourseTree(nodes, {
+
+            ...filters,
+
+            predicate: course =>
+
+                (
+                    filters.status === 'all'
+                    || (
+                        filters.status === 'active'
+                            ? course.active
+                            : !course.active
+                    )
+                )
+
+                &&
+
+                (
+                    filters.assignments === 'all'
+                    || (
+                        filters.assignments === 'with'
+                            ? Number(course.assignmentcount || 0) > 0
+                            : Number(course.assignmentcount || 0) === 0
+                    )
+                )
+
+        }),
+
+        [nodes, filters]
+
+    );
+
     const controls = [
-        { key: 'category', label: 'Category', options: categoryOptions(nodes) },
-        { key: 'status', label: 'Course Status', options: [option('active', 'Active'), option('archived', 'Archived'), option('all', 'All Courses')] },
-        { key: 'assignments', label: 'Instructor Assignments', options: [option('all', 'All Courses'), option('with', 'With Instructors'), option('without', 'Without Instructors')] },
-        { key: 'sort', label: 'Sort Within Categories', options: sortOptions }
-    ].map(control => ({ ...control, value: filters[control.key], onChange: value => updateFilter(control.key, value) }));
-    const writable = years.find(y=>String(y.id)===yearId)?.cataloguewritable === true;
+
+        {
+            key: 'category',
+            label: 'Category',
+            options: categoryOptions(nodes)
+        },
+
+        {
+            key: 'status',
+            label: 'Course Status',
+            options: [
+                option('active', 'Active'),
+                option('archived', 'Archived'),
+                option('all', 'All Courses')
+            ]
+        },
+
+        {
+            key: 'assignments',
+            label: 'Instructor Assignments',
+            options: [
+                option('all', 'All Courses'),
+                option('with', 'With Instructors'),
+                option('without', 'Without Instructors')
+            ]
+        },
+
+        {
+            key: 'sort',
+            label: 'Sort Within Categories',
+            options: sortOptions
+        }
+
+    ].map(control => ({
+
+        ...control,
+
+        value: filters[control.key],
+
+        onChange: value => updateFilter(control.key, value)
+
+    }));
+
+    const writable = years.find(
+        year => String(year.id) === yearId
+    )?.cataloguewritable === true;
+
     const total = countCatalogueCourses(nodes);
+
     const filteredTotal =
         countCatalogueCourses(filteredNodes);
-    // Preserve filters when opening another page.
+
     function openPage(page) {
+
         navigate(
             cataloguePath(
                 yearId,
@@ -152,219 +297,518 @@ export default function CourseCatalogue({
                 page
             )
         );
+
     }
+
     function resetSelection() {
+
         setNodes([]);
         setPending(null);
         setNotice('');
-        setFilters(previous => ({ ...DEFAULT_FILTERS, status: previous.status }));
         setError('');
+
+        setFilters(previous => ({
+            ...DEFAULT_FILTERS,
+            status: previous.status
+        }));
+
     }
-    // Archive / restore functionality.
+
     async function changeCourseStatus() {
+
         if (!pending || busy || !writable) return;
+
         const course = pending;
+
         const deleting = course.operation === 'delete';
+
         const newStatus = !course.active;
+
         setBusy(true);
         setError('');
         setNotice('');
+
         try {
-            const response = await api(deleting ? 'deletecatalogue' : 'setcatalogueactive', deleting ? { id: course.id } : { id: course.id, active: newStatus });
-            const updateTree = items => items.map(node => ({
-                ...node,
-                courses: (node.courses || []).flatMap(item => Number(item.id) !== Number(course.id)
-                    ? [item] : deleting ? [] : [response.course]),
-                children: updateTree(node.children || [])
-            }));
-            setNodes(updateTree);
-            setNotice(
-                deleting ? `${course.fullname} has been deleted.` : newStatus
-                    ? `${course.fullname} has been restored.`
-                    : `${course.fullname} has been archived.`
+
+            const response = await api(
+
+                deleting
+                    ? 'deletecatalogue'
+                    : 'setcatalogueactive',
+
+                deleting
+
+                    ? { id: course.id }
+
+                    : {
+                        id: course.id,
+                        active: newStatus
+                    }
+
             );
+
+            const updateTree = items => items.map(node => ({
+
+                ...node,
+
+                courses: (node.courses || []).flatMap(item =>
+
+                    Number(item.id) !== Number(course.id)
+
+                        ? [item]
+
+                        : deleting
+
+                            ? []
+
+                            : [response.course]
+
+                ),
+
+                children: updateTree(node.children || [])
+
+            }));
+
+            setNodes(updateTree);
+
+            setNotice(
+
+                deleting
+
+                    ? `${course.fullname} has been deleted.`
+
+                    : newStatus
+
+                        ? `${course.fullname} has been restored.`
+
+                        : `${course.fullname} has been archived.`
+
+            );
+
             setPending(null);
 
         } catch (err) {
+
             setError(err.message);
+
         } finally {
+
             setBusy(false);
+
         }
+
     }
+
     return (
+
         <>
+
             <Breadcrumb title="Course Catalogue" />
+
             <header className="lfm-page-header">
+
                 <h1>Course Catalogue</h1>
+
                 <p>
-                    Create and manage reusable virtual courses
-                    for faculty and instructor assignments.
+
+                    Create and manage reusable course catalogue
+                    entries for faculty and instructor assignments.
+
                 </p>
+
             </header>
+
             <div className="lfm-catalogue-page">
-                {/* Page actions */}
+
                 <div className="lfm-page-actions">
-                    <button type="button" className="btn btn-outline-secondary lfm-inline-button" disabled={busy} onClick={()=>openPage('/courses/rollover')}><Copy size={18}/> Academic Year Rollover</button>
-                    <button type="button" className="btn btn-outline-secondary lfm-inline-button" disabled={busy}
-                        onClick={() => openPage('/courses/import-existing')}>
-                        <Database size={18} /> Import Existing LearningPlex Courses
+
+                    <button
+                        type="button"
+                        className="btn btn-outline-secondary lfm-inline-button"
+                        disabled={busy}
+                        onClick={() => openPage('/courses/rollover')}
+                    >
+
+                        <Copy size={18} />
+
+                        Academic Year Rollover
+
                     </button>
+
+                    <button
+                        type="button"
+                        className="btn btn-outline-secondary lfm-inline-button"
+                        disabled={busy}
+                        onClick={() => openPage('/courses/import-existing')}
+                    >
+
+                        <Database size={18} />
+
+                        Import Existing LearningPlex Courses
+
+                    </button>
+
                     <button
                         type="button"
                         className="btn btn-outline-secondary lfm-inline-button"
                         disabled={busy || !writable}
-                        onClick={() =>
-                            openPage('/courses/bulk-upload')
-                        }
+                        onClick={() => openPage('/courses/bulk-upload')}
                     >
+
                         <Upload size={18} />
+
                         Bulk Upload
+
                     </button>
+
                     <button
                         type="button"
                         className="btn btn-primary lfm-inline-button"
                         disabled={busy || !writable}
-                        onClick={() =>
-                            openPage('/courses/create')
-                        }
+                        onClick={() => openPage('/courses/create')}
                     >
+
                         <Plus size={19} />
+
                         Create Course
+
                     </button>
+
                 </div>
+
                 {academicLoading && (
+
                     <div className="lfm-loading" role="status">
+
                         <span
                             className="spinner-border spinner-border-sm"
                             aria-hidden="true"
                         />
+
                         Loading academic categories...
+
                     </div>
+
                 )}
+
                 {academicError && (
+
                     <div className="alert alert-danger" role="alert">
+
                         {academicError}
+
                     </div>
+
                 )}
+
                 {!academicLoading && !academicError && (
+
                     <AcademicFilters
                         years={years}
                         yearId={yearId}
                         semesterId={semesterId}
                         disabled={busy}
                         onYearChange={value => {
+
                             resetSelection();
+
                             setYearId(value);
-                            setSemesterId('');
+
+                            const year = years.find(
+                                item => String(item.id) === String(value)
+                            );
+
+                            const semester = year?.semesters.find(
+                                item => item.iscurrent
+                            );
+
+                            setSemesterId(
+                                semester ? String(semester.id) : ''
+                            );
+
                         }}
                         onSemesterChange={value => {
+
                             resetSelection();
+
                             setSemesterId(value);
+
                         }}
                     />
+
                 )}
-                {/* Main catalogue panel */}
+
                 <section className="lfm-assignment-panel">
+
                     <div className="lfm-assignment-toolbar">
+
                         <div>
-                            <h2>Virtual Courses</h2>
+
+                            <h2>Course Catalogue Entries</h2>
+
                             <p>
+
                                 Manage catalogue courses without
                                 creating actual LearningPlex courses.
+
                             </p>
+
                         </div>
+
                         {semesterId && !treeLoading && (
+
                             <span className="lfm-tree-count">
+
                                 {filteredTotal} matching courses
+
                             </span>
+
                         )}
+
                     </div>
+
                     {semesterId && !treeLoading && (
-                        <TableControls search={filters.search} onSearch={value => updateFilter('search', value)}
-                            placeholder="Search course, overview or category..." filters={controls}
-                            disabled={busy} onReset={() => setFilters({ ...DEFAULT_FILTERS })} />
+
+                        <TableControls
+                            search={filters.search}
+                            onSearch={value =>
+                                updateFilter('search', value)
+                            }
+                            placeholder="Search course, overview or category..."
+                            filters={controls}
+                            disabled={busy}
+                            onReset={() =>
+                                setFilters({ ...DEFAULT_FILTERS })
+                            }
+                        />
+
                     )}
+
                     {error && !pending && (
-                        <div className="alert alert-danger" role="alert">{error}</div>
-                    )}
-                    {(pending || notice) && (
-                        <ActionDialog
-                            title={pending ? (pending.operation === 'delete' ? 'Delete Virtual Course' : pending.active ? 'Archive Virtual Course' : 'Restore Virtual Course') : 'Course Updated'}
-                            onClose={() => { setPending(null); setNotice(''); setError(''); }}
-                            onConfirm={pending ? changeCourseStatus : undefined}
-                            confirmLabel={pending?.operation === 'delete' ? 'Confirm Delete' : pending?.active ? 'Confirm Archive' : 'Confirm Restore'}
-                            danger={pending?.operation === 'delete'}
-                            busy={busy}
-                            busyLabel="Saving..."
-                            error={pending ? error : ''}
-                        >
-                            {!pending ? <p>{notice}</p> : pending.operation === 'delete' ? (
-                                <p>Permanently delete <strong>{pending.fullname}</strong> and its catalogue image? This cannot be undone. No LearningPlex course will be deleted.</p>
-                            ) : pending.active ? (
-                                <p>Archive <strong>{pending.fullname}</strong>? This course will no longer be available for new assignments. Existing LearningPlex courses will remain unchanged.</p>
-                            ) : (
-                                <p>Restore <strong>{pending.fullname}</strong> and make it available for future assignments?</p>
-                            )}
-                        </ActionDialog>
-                    )}
-                    {!semesterId && !academicLoading && !academicError && (
-                        <div className="lfm-tree-empty-state">
-                            <FolderOpen
-                                size={42}
-                                className="text-primary"
-                            />
-                            <h3 className="h5">
-                                Select Academic Details
-                            </h3>
-                            <p className="text-muted mb-0">
-                                Select an academic year and semester
-                                to view the virtual course catalogue.
-                            </p>
+
+                        <div className="alert alert-danger" role="alert">
+
+                            {error}
+
                         </div>
+
                     )}
+
+                    {(pending || notice) && (
+
+                        <ActionDialog
+
+                            title={
+                                pending
+
+                                    ? (
+                                        pending.operation === 'delete'
+
+                                            ? 'Delete Course Catalogue Entry'
+
+                                            : pending.active
+
+                                                ? 'Archive Course Catalogue Entry'
+
+                                                : 'Restore Course Catalogue Entry'
+                                    )
+
+                                    : 'Course Updated'
+                            }
+
+                            onClose={() => {
+
+                                setPending(null);
+                                setNotice('');
+                                setError('');
+
+                            }}
+
+                            onConfirm={
+                                pending
+                                    ? changeCourseStatus
+                                    : undefined
+                            }
+
+                            confirmLabel={
+                                pending?.operation === 'delete'
+
+                                    ? 'Confirm Delete'
+
+                                    : pending?.active
+
+                                        ? 'Confirm Archive'
+
+                                        : 'Confirm Restore'
+                            }
+
+                            danger={pending?.operation === 'delete'}
+
+                            busy={busy}
+
+                            busyLabel="Saving..."
+
+                            error={pending ? error : ''}
+
+                        >
+
+                            {!pending ? (
+
+                                <p>{notice}</p>
+
+                            ) : pending.operation === 'delete' ? (
+
+                                <p>
+
+                                    Permanently delete
+                                    {' '}<strong>{pending.fullname}</strong>
+                                    {' '}and its catalogue image?
+
+                                    Any eligible leftover generated actual
+                                    courses and their assignment history
+                                    will also be deleted.
+
+                                    Active assignments and protected
+                                    courses prevent deletion.
+
+                                    This cannot be undone through this plugin.
+
+                                </p>
+
+                            ) : pending.active ? (
+
+                                <p>
+
+                                    Archive
+                                    {' '}<strong>{pending.fullname}</strong>?
+
+                                    This course will no longer be available
+                                    for new assignments.
+
+                                    Existing LearningPlex courses
+                                    will remain unchanged.
+
+                                </p>
+
+                            ) : (
+
+                                <p>
+
+                                    Restore
+                                    {' '}<strong>{pending.fullname}</strong>
+                                    {' '}and make it available
+                                    for future assignments?
+
+                                </p>
+
+                            )}
+
+                        </ActionDialog>
+
+                    )}
+
+                    {!semesterId &&
+                        !academicLoading &&
+                        !academicError && (
+
+                            <div className="lfm-tree-empty-state">
+
+                                <FolderOpen
+                                    size={42}
+                                    className="text-primary"
+                                />
+
+                                <h3 className="h5">
+                                    Select Academic Details
+                                </h3>
+
+                                <p className="text-muted mb-0">
+
+                                    Select an academic year and semester
+                                    to view the course catalogue.
+
+                                </p>
+
+                            </div>
+
+                        )}
+
                     {treeLoading && (
+
                         <div className="lfm-loading" role="status">
+
                             <span
                                 className="spinner-border spinner-border-sm"
                                 aria-hidden="true"
                             />
+
                             Loading course catalogue...
+
                         </div>
+
                     )}
-                    {semesterId && !treeLoading && !academicError && (
-                        <>
-                            <div className="lfm-catalogue-summary">
-                                <BookOpen size={17} />
-                                Showing {filteredTotal} of {total}
-                                {' '}virtual courses
-                            </div>
-                            <CatalogueTree
-                                nodes={filteredNodes}
-                                disabled={busy}
-                                onEdit={course =>
-                                    openPage(
-                                        `/courses/${course.id}/edit`
-                                    )
-                                }
-                                onViewInstructors={course =>
-                                    openPage(
-                                        `/courses/${course.id}/instructors`
-                                    )
-                                }
-                                onDelete={course => {
-                                    setPending({ ...course, operation: 'delete' });
-                                    setNotice(''); setError('');
-                                }}
-                                onChangeStatus={course => {
-                                    setPending(course);
-                                    setNotice('');
-                                    setError('');
-                                }}
-                            />
-                        </>
-                    )}
+
+                    {semesterId &&
+                        !treeLoading &&
+                        !academicError && (
+
+                            <>
+
+                                <div className="lfm-catalogue-summary">
+
+                                    <BookOpen size={17} />
+
+                                    Showing {filteredTotal} of {total}
+                                    {' '}course catalogue entries
+
+                                </div>
+
+                                <CatalogueTree
+
+                                    nodes={filteredNodes}
+
+                                    disabled={busy}
+
+                                    onEdit={course =>
+                                        openPage(`/courses/${course.id}/edit`)
+                                    }
+
+                                    onViewInstructors={course =>
+                                        openPage(`/courses/${course.id}/instructors`)
+                                    }
+
+                                    onDelete={course => {
+
+                                        setPending({
+                                            ...course,
+                                            operation: 'delete'
+                                        });
+
+                                        setNotice('');
+                                        setError('');
+
+                                    }}
+
+                                    onChangeStatus={course => {
+
+                                        setPending(course);
+                                        setNotice('');
+                                        setError('');
+
+                                    }}
+
+                                />
+
+                            </>
+
+                        )}
+
                 </section>
+
             </div>
+
         </>
+
     );
+
 }

@@ -867,7 +867,7 @@ final class importer {
                     $row['status'] = 'imported';
 
                     $row['message'] =
-                        'Virtual course created successfully.';
+                        'Course catalogue entry created successfully.';
 
                 } catch (\Throwable $exception) {
 

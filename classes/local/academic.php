@@ -106,9 +106,93 @@ final class academic {
     }
 
     public static function years(): array {
-        return rollover::decorate(self::raw_years());
+
+    $state = rollover::decorate(
+        self::raw_years()
+    );
+
+    $choices = self::semester_choices($state);
+
+    $saved = (int) config::get(
+        'currentsemester',
+        0
+    );
+
+
+    // Validate that the saved semester belongs
+    // to the currently active academic year.
+
+    $state['currentsemesterid'] =
+        isset($choices[$saved])
+            ? $saved
+            : 0;
+
+
+    $state['currentsemestername'] =
+        $choices[$state['currentsemesterid']]
+            ?? '';
+
+
+    // Mark the current semester for the frontend.
+
+    foreach ($state['years'] as &$year) {
+
+        foreach ($year['semesters'] as &$semester) {
+
+            $semester['iscurrent'] =
+                $semester['id']
+                === $state['currentsemesterid'];
+        }
+
+        unset($semester);
     }
 
+    unset($year);
+
+    return $state;
+}
+
+
+// Return valid semesters belonging to
+// the current academic year only.
+
+public static function semester_choices(
+    array $state
+): array {
+
+    foreach ($state['years'] as $year) {
+
+        if ($year['id'] !== $state['currentyearid']) {
+            continue;
+        }
+
+        $counts = array_count_values(
+            array_column(
+                $year['semesters'],
+                'code'
+            )
+        );
+
+        $choices = [];
+
+        foreach ($year['semesters'] as $semester) {
+
+            // Reject ambiguous duplicate semester names.
+
+            if (
+                ($counts[$semester['code']] ?? 0) === 1
+            ) {
+
+                $choices[$semester['id']] =
+                    $semester['name'];
+            }
+        }
+
+        return $choices;
+    }
+
+    return [];
+}
     public static function require_scope(
         int $yearid,
         int $semesterid

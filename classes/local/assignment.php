@@ -263,7 +263,7 @@ final class assignment {
         foreach ($ids as $id) {
 
             if (!is_int($id) || $id <= 0) {
-                access::fail('Invalid virtual course selection.');
+                access::fail('Invalid course catalogue entry selection.');
             }
         }
 
@@ -305,7 +305,7 @@ final class assignment {
                 );
 
                 if (!$virtual->active) {
-                    access::fail('A selected virtual course is archived.');
+                    access::fail('A selected course catalogue entry is archived.');
                 }
 
                 $existing = $DB->get_record(
@@ -316,6 +316,10 @@ final class assignment {
                     ]
                 );
 
+                if ($existing && !$DB->record_exists('course', ['id' => $existing->courseid])) {
+                    lifecycle::forget_course((int)$existing->courseid);
+                    $existing = false;
+                }
                 if ($existing && $existing->active) {
 
                     $skipped[] = [
@@ -329,8 +333,7 @@ final class assignment {
                 }
 
                 if ($existing) {
-                    $pending[] = ['virtual' => $virtual, 'scope' => $scope, 'existing' => $existing];
-                    continue;
+                    access::fail('A previously unassigned actual course still exists. Delete it from Assigned Instructors (Unassigned filter) before assigning again.');
                 }
                 require_capability(
                     'moodle/course:create',
@@ -366,11 +369,6 @@ final class assignment {
                         $virtual = $item['virtual'];
 
                         $scope = $item['scope'];
-                        if (!empty($item['existing'])) {
-                            $reactivated[] = lifecycle::reactivate($item['existing'], $virtual, $roleid, $type);
-                            continue;
-                        }
-
                         $shortname = self::available_shortname(
                             $virtual,
                             $user,
@@ -390,6 +388,9 @@ final class assignment {
                             'shortname' => $shortname,
                             'summary' => $summary,
                             'summaryformat' => FORMAT_HTML,
+                            'format' => 'topics',
+                            'numsections' => 5,
+                            'newsitems' => 0,
                             'visible' => 1,
                             'startdate' => time(),
                             'enddate' => 0,
@@ -399,6 +400,8 @@ final class assignment {
                             'moodle/course:visibility',
                             \context_course::instance($course->id)
                         );
+
+                        lifecycle::prepare_course($course);
 
                         images::copy_to_course(
                             (int) $virtual->id,

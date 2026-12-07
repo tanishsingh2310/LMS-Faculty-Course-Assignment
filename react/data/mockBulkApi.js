@@ -1072,7 +1072,7 @@ async function importCourses(params) {
 
         try {
 
-            // Create the virtual course, including overview.
+            // Create the course catalogue entry, including overview.
 
             const response = await baseApi(
 
@@ -1107,7 +1107,7 @@ async function importCourses(params) {
                 catalogueid: response.course.id,
 
                 message:
-                    'Virtual course created successfully.'
+                    'Course catalogue entry created successfully.'
 
             });
 

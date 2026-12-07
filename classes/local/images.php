@@ -195,7 +195,7 @@ final class images {
         $image = self::get($catalogueid);
 
         if (!$image) {
-            access::fail('The virtual course image is missing.');
+            access::fail('The course catalogue entry image is missing.');
         }
 
         get_file_storage()->create_file_from_storedfile(

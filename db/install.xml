@@ -9,7 +9,7 @@
     <TABLES>
 
         <TABLE NAME="local_fm_catalogue"
-               COMMENT="Reusable virtual course definitions">
+               COMMENT="Reusable course catalogue entry definitions">
 
             <FIELDS>
                 <FIELD NAME="id" TYPE="int" LENGTH="10"
