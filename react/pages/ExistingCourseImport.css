@@ -1,9 +1,161 @@
-.lfm .lfm-migration-table { min-width: 1050px; }
-.lfm .lfm-migration-selection { display:flex; flex-wrap:wrap; align-items:center; gap:10px; padding:16px 22px; }
-.lfm .lfm-migration-detail { display:flex; flex-direction:column; gap:16px; padding:16px; border:1px solid var(--lfm-border); background:var(--lfm-page); border-radius:12px; color:var(--lfm-text); }
-.lfm .lfm-migration-detail .lfm-form-field { max-width:900px; }
-.lfm .lfm-migration-sources { display:grid; gap:12px; grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr)); }
-.lfm .lfm-migration-source { min-width:0; padding:14px; border:1px solid var(--lfm-border); border-radius:10px; background:var(--lfm-surface); overflow-wrap:anywhere; }
-.lfm .lfm-migration-source summary { cursor:pointer; color:var(--lfm-primary); font-size:13px; }
-.lfm .lfm-migration-detail textarea { min-height:120px; white-space:pre-wrap; }
-@media(max-width:650px){.lfm .lfm-migration-selection{padding:12px}.lfm .lfm-migration-detail{padding:12px}}
+/* ==================================================
+   MIGRATION PREVIEW TABLE
+================================================== */
+
+.lfm .lfm-migration-table {
+    width: 100%;
+    min-width: 1050px;
+    table-layout: auto;
+}
+
+.lfm .lfm-migration-table th,
+.lfm .lfm-migration-table td {
+    vertical-align: middle;
+    overflow-wrap: break-word;
+}
+
+
+/* ==================================================
+   REVIEW COLUMN AND BUTTON
+================================================== */
+
+.lfm .lfm-migration-table th:nth-child(7),
+.lfm .lfm-migration-table td:nth-child(7) {
+    min-width: 150px;
+    width: 150px;
+    text-align: center;
+}
+
+.lfm .lfm-migration-table td:nth-child(7) .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    width: auto;
+    min-width: 120px;
+    max-width: none;
+
+    height: auto !important;
+    min-height: 38px;
+    max-height: none;
+
+    padding: 8px 12px;
+
+    white-space: nowrap !important;
+    overflow-wrap: normal;
+    word-break: normal;
+
+    line-height: 1.5;
+    font-size: 13px;
+
+    box-sizing: border-box;
+}
+
+
+/* ==================================================
+   SELECTION TOOLBAR
+================================================== */
+
+.lfm .lfm-migration-selection {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    padding: 16px 22px;
+}
+
+.lfm .lfm-migration-selection .btn {
+    height: auto;
+    min-height: 38px;
+    white-space: nowrap;
+    line-height: 1.5;
+}
+
+
+/* ==================================================
+   MIGRATION REVIEW DETAILS
+================================================== */
+
+.lfm .lfm-migration-detail {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+
+    padding: 16px;
+
+    border: 1px solid var(--lfm-border);
+    background: var(--lfm-page);
+    border-radius: 12px;
+
+    color: var(--lfm-text);
+
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.lfm .lfm-migration-detail .lfm-form-field {
+    max-width: 900px;
+    min-width: 0;
+}
+
+
+/* ==================================================
+   SOURCE COURSE CARDS
+================================================== */
+
+.lfm .lfm-migration-sources {
+    display: grid;
+    gap: 12px;
+
+    grid-template-columns:
+        repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+}
+
+.lfm .lfm-migration-source {
+    min-width: 0;
+    padding: 14px;
+
+    border: 1px solid var(--lfm-border);
+    border-radius: 10px;
+    background: var(--lfm-surface);
+
+    overflow-wrap: anywhere;
+}
+
+.lfm .lfm-migration-source summary {
+    cursor: pointer;
+    color: var(--lfm-primary);
+    font-size: 13px;
+}
+
+
+/* ==================================================
+   COURSE OVERVIEW
+================================================== */
+
+.lfm .lfm-migration-detail textarea {
+    min-height: 120px;
+    white-space: pre-wrap;
+}
+
+
+/* ==================================================
+   RESPONSIVE LAYOUT
+================================================== */
+
+@media (max-width: 650px) {
+
+    .lfm .lfm-migration-selection {
+        padding: 12px;
+    }
+
+    .lfm .lfm-migration-detail {
+        padding: 12px;
+    }
+
+    .lfm .lfm-migration-table th:nth-child(7),
+    .lfm .lfm-migration-table td:nth-child(7) {
+        min-width: 140px;
+    }
+
+}
