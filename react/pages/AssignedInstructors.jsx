@@ -1236,7 +1236,7 @@ export default function AssignedInstructors({
                     </section>
 
 
-                    <div className="alert alert-info mb-0">
+                    <div>
 
                         
 
