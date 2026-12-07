@@ -1238,10 +1238,7 @@ export default function AssignedInstructors({
 
                     <div className="alert alert-info mb-0">
 
-                        Unassignment deletes an eligible plugin-generated actual course and removes its
-                        instructor relationship. The Course Catalogue entry is retained for a fresh assignment.
-                        Imported, shared or non-empty courses require administrator review. Native course deletion
-                        also removes the relationship. Deleted relationships no longer appear in assignment history.
+                        
 
                         {!live && (
 

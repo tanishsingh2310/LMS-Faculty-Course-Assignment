@@ -1455,27 +1455,6 @@ export default function ExistingCourseImport({
 
                     </div>
 
-                    <div className="alert alert-info mt-3">
-
-                        The Visiting Faculty, Laboratory Instructors /
-                        Assistants / Technicians and Teaching Staff
-                        roles must be enabled in both System and
-                        Course contexts.
-
-                        Only direct course roles with active enrolments
-                        and matching system roles are registered.
-
-                        Courses without an identified instructor
-                        can be imported as catalogue-only records
-                        after review.
-
-                        Conflicting instructor relationships must
-                        be resolved before import.
-
-                        Existing course content, images, student
-                        data and enrolments remain unchanged.
-
-                    </div>
 
                     <button
 
