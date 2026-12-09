@@ -2,203 +2,323 @@ import {
     previewApi as baseApi
 } from './mockBulkApi.js';
 
+import {
+    cascadingState
+} from '../utils/cascadingFilters.js';
 
-const allowedPageSizes = [10, 20, 50, 100];
+import {
 
-const allowedSortFields = [
-    'name',
-    'designation',
-    'department',
-    'school',
-    'coursecount'
-];
+    optionsFor,
 
+    option,
 
-function compareText(a, b) {
+    sortedRows,
 
-    return String(a ?? '').localeCompare(
-        String(b ?? ''),
-        undefined,
-        {
-            sensitivity: 'base',
-            numeric: true
-        }
-    );
-}
+    pageRows
 
+} from '../utils/listTools.js';
 
-function uniqueValues(rows, field) {
-
-    return [...new Set(
-
-        rows
-            .map(row => String(row[field] ?? '').trim())
-            .filter(Boolean)
-
-    )].sort(compareText);
-}
-
-
-// Retrieve all pages of the existing mock staff API.
-// This preserves the dynamically updated course counts.
 
 async function getAllStaff(type) {
 
     const first = await baseApi('staff', {
+
         type,
+
         search: '',
+
         page: 0
+
     });
+
 
     const rows = [...first.rows];
 
-    const pages = Math.ceil(
-        first.total / first.pagesize
-    );
 
-    for (let page = 1; page < pages; page++) {
+    for (
+
+        let page = 1;
+
+        page < Math.ceil(first.total / first.pagesize);
+
+        page++
+
+    ) {
 
         const result = await baseApi('staff', {
+
             type,
+
             search: '',
+
             page
+
         });
 
         rows.push(...result.rows);
+
     }
 
+
     return rows;
+
 }
 
 
-async function staffListing(params) {
+export async function previewApi(
+    action,
+    params = {}
+) {
 
-    const allRows = await getAllStaff(params.type);
+    if (action !== 'staff') {
 
-    const search = String(
-        params.search ?? ''
-    ).trim().toLowerCase();
+        return baseApi(action, params);
 
-    const department = String(
-        params.department ?? ''
+    }
+
+
+    const rows = await getAllStaff(params.type);
+
+
+    const query = {
+
+        department: '',
+
+        school: '',
+
+        coursestatus: 'all',
+
+        search: '',
+
+        page: 0,
+
+        ...params
+
+    };
+
+
+    const defs = [
+
+        {
+
+            key: 'department',
+
+            all: '',
+
+            options: r => optionsFor(
+
+                r,
+
+                'department',
+
+                'All Departments'
+
+            )
+
+        },
+
+        {
+
+            key: 'school',
+
+            all: '',
+
+            options: r => optionsFor(
+
+                r,
+
+                'school',
+
+                'All Schools'
+
+            )
+
+        },
+
+        {
+
+            key: 'coursestatus',
+
+            all: 'all',
+
+            options: [
+
+                option('all', 'All'),
+
+                option('with', 'With'),
+
+                option('without', 'Without')
+
+            ]
+
+        }
+
+    ];
+
+
+    const find = q => rows.filter(r =>
+
+        [
+
+            r.name,
+
+            r.designation,
+
+            r.department,
+
+            r.school
+
+        ].join(' ').toLowerCase().includes(
+
+            String(q.search).trim().toLowerCase()
+
+        )
+
+        && (
+
+            !q.department
+
+            || String(r.department ?? '').trim() === q.department
+
+        )
+
+        && (
+
+            !q.school
+
+            || String(r.school ?? '').trim() === q.school
+
+        )
+
+        && (
+
+            q.coursestatus === 'all'
+
+            || q.coursestatus === (
+
+                Number(r.coursecount) > 0
+
+                    ? 'with'
+
+                    : 'without'
+
+            )
+
+        )
+
     );
 
-    const school = String(
-        params.school ?? ''
+
+    const state = cascadingState(
+
+        query,
+
+        defs,
+
+        find
+
     );
 
-    const status = params.coursestatus || 'all';
 
-    const sort = allowedSortFields.includes(params.sort)
-        ? params.sort
-        : 'name';
+    const size = [10, 20, 50, 100].includes(
 
-    const direction = params.direction === 'desc'
-        ? -1
-        : 1;
+        Number(params.pagesize)
 
-    const requestedSize = Number(params.pagesize);
+    )
 
-    const pagesize = allowedPageSizes.includes(requestedSize)
-        ? requestedSize
+        ? Number(params.pagesize)
+
         : 20;
 
 
-    // Filter options come from the entire staff type,
-    // not just the current page.
+    const sort = [
 
-    const filters = {
-        departments: uniqueValues(allRows, 'department'),
-        schools: uniqueValues(allRows, 'school')
-    };
+        'name',
 
+        'designation',
 
-    // Search and filter before sorting or pagination.
+        'department',
 
-    const filtered = allRows.filter(user => {
+        'school',
 
-        const searchable = [
-            user.name,
-            user.designation,
-            user.department,
-            user.school
-        ].join(' ').toLowerCase();
+        'coursecount'
 
-        if (!searchable.includes(search)) {
-            return false;
-        }
+    ].includes(params.sort)
 
-        if (
-            department &&
-            String(user.department ?? '').trim() !== department
-        ) {
-            return false;
-        }
+        ? params.sort
 
-        if (
-            school &&
-            String(user.school ?? '').trim() !== school
-        ) {
-            return false;
-        }
-
-        const count = Number(user.coursecount || 0);
-
-        if (status === 'with' && count === 0) {
-            return false;
-        }
-
-        if (status === 'without' && count > 0) {
-            return false;
-        }
-
-        return true;
-    });
+        : 'name';
 
 
-    filtered.sort((a, b) => {
+    const ordered = sortedRows(
 
-        const comparison = sort === 'coursecount'
-            ? Number(a.coursecount) - Number(b.coursecount)
-            : compareText(a[sort], b[sort]);
+        state.result,
 
-        return comparison
-            ? comparison * direction
-            : Number(a.id) - Number(b.id);
-    });
+        sort,
 
+        params.direction
 
-    const total = filtered.length;
-
-    const lastPage = Math.max(
-        0,
-        Math.ceil(total / pagesize) - 1
     );
 
-    const page = Math.min(
-        Math.max(0, Math.floor(Number(params.page) || 0)),
-        lastPage
+
+    const paged = pageRows(
+
+        ordered,
+
+        Math.max(
+
+            0,
+
+            Math.floor(Number(state.query.page) || 0)
+
+        ),
+
+        size
+
     );
+
+
+    const values = key => state.controls
+
+        .find(c => c.key === key)
+
+        .options
+
+        .map(o => o.value)
+
+        .filter(v => v !== '' && v !== 'all');
 
 
     return {
-        rows: filtered.slice(
-            page * pagesize,
-            (page + 1) * pagesize
-        ),
-        total,
-        page,
-        pagesize,
-        filters
+
+        rows: paged.rows,
+
+        total: ordered.length,
+
+        page: paged.page,
+
+        pagesize: size,
+
+        filters: {
+
+            departments: values('department'),
+
+            schools: values('school'),
+
+            coursestatus: values('coursestatus')
+
+        },
+
+        selection: {
+
+            department: state.query.department,
+
+            school: state.query.school,
+
+            coursestatus: state.query.coursestatus
+
+        }
+
     };
-}
 
-
-export async function previewApi(action, params = {}) {
-
-    if (action === 'staff') {
-        return staffListing(params);
-    }
-
-    return baseApi(action, params);
 }

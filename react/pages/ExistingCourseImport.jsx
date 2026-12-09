@@ -1,3 +1,4 @@
+import { useCascadingFilters } from '../utils/useCascadingFilters.js';
 import React, {
     useEffect,
     useMemo,
@@ -904,67 +905,134 @@ export default function ExistingCourseImport({
 
     );
 
-    const filtered = useMemo(() =>
+    const facet = useCascadingFilters(
 
-        sortedRows(
+        query,
 
-            displayed.filter(group =>
+        setQuery,
 
-                equalsFilter(
-                    group.categorypath,
-                    query.category
-                )
+        [
 
-                && (
-                    query.status === 'all'
-                    || group.status === query.status
-                )
+            {
 
-                && matchesSearch(
+                key: 'category',
 
-                    query.search,
+                label: 'Category',
 
-                    group.fullname,
+                all: '',
 
-                    group.categorypath,
+                options: r => optionsFor(
 
-                    group.overview,
+                    r,
 
-                    ...group.sources.flatMap(source => [
+                    'categorypath',
 
-                        source.shortname,
-
-                        source.overview,
-
-                        ...source.instructors.map(
-                            instructor => instructor.name
-                        )
-
-                    ]),
-
-                    ...group.issues,
-
-                    ...group.warnings
+                    'All Categories'
 
                 )
 
-            ),
+            },
 
-            query.sort,
+            {
 
-            query.direction
+                key: 'status',
+
+                label: 'Import Status',
+
+                all: 'all',
+
+                options: [
+
+                    option('all', 'All Groups'),
+
+                    ...Object.entries(labels).map(
+
+                        ([value, label]) => option(value, label)
+
+                    )
+
+                ]
+
+            }
+
+        ],
+
+        q => displayed.filter(group =>
+
+            equalsFilter(
+
+                group.categorypath,
+
+                q.category
+
+            )
+
+            && (
+
+                q.status === 'all'
+
+                || group.status === q.status
+
+            )
+
+            && matchesSearch(
+
+                q.search,
+
+                group.fullname,
+
+                group.categorypath,
+
+                group.overview,
+
+                ...group.sources.flatMap(source => [
+
+                    source.shortname,
+
+                    source.overview,
+
+                    ...source.instructors.map(
+
+                        instructor => instructor.name
+
+                    )
+
+                ]),
+
+                ...group.issues,
+
+                ...group.warnings
+
+            )
 
         ),
 
-        [displayed, query]
+        scanned && !busy
 
     );
+
+
+    const filtered = sortedRows(
+
+        facet.result,
+
+        query.sort,
+
+        query.direction
+
+    );
+
 
     const paged = pageRows(
+
         filtered,
-        query.page,
+
+        facet.query.page,
+
         query.pagesize
+
     );
+
 
     const eligible = displayed.filter(
         group => editable(group, edits[group.id])
@@ -992,43 +1060,7 @@ export default function ExistingCourseImport({
 
     }));
 
-    const filters = [
-
-        {
-            key: 'category',
-            label: 'Category',
-            value: query.category,
-
-            options: optionsFor(
-                displayed,
-                'categorypath',
-                'All Categories'
-            ),
-
-            onChange: category =>
-                updateQuery({ category })
-        },
-
-        {
-            key: 'status',
-            label: 'Import Status',
-            value: query.status,
-
-            options: [
-
-                option('all', 'All Groups'),
-
-                ...Object.entries(labels).map(
-                    ([value, label]) => option(value, label)
-                )
-
-            ],
-
-            onChange: status =>
-                updateQuery({ status })
-        }
-
-    ];
+    const filters = facet.controls;
 
     async function scan() {
 

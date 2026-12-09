@@ -1,3 +1,4 @@
+import { useCascadingFilters } from '../utils/useCascadingFilters.js';
 import React, { useState, useEffect, useMemo } from 'react';
 
 import {
@@ -74,6 +75,8 @@ export default function CourseCatalogue({
         }));
 
     const [nodes, setNodes] = useState([]);
+
+    const [loadedScope, setLoadedScope] = useState('');
     const [academicLoading, setAcademicLoading] = useState(true);
     const [treeLoading, setTreeLoading] = useState(false);
     const [academicError, setAcademicError] = useState('');
@@ -162,6 +165,8 @@ export default function CourseCatalogue({
         let active = true;
 
         setTreeLoading(true);
+
+        setLoadedScope('');
         setNodes([]);
         setError('');
 
@@ -175,7 +180,19 @@ export default function CourseCatalogue({
             .then(data => {
 
                 if (active) {
+
                     setNodes(data.nodes);
+
+                    setLoadedScope(
+
+                        String(yearId)
+
+                        + ':'
+
+                        + String(semesterId)
+
+                    );
+
                 }
 
             })
@@ -200,83 +217,158 @@ export default function CourseCatalogue({
 
     }, [api, yearId, semesterId]);
 
-    const filteredNodes = useMemo(() =>
+    const facet = useCascadingFilters(
 
-        filterCourseTree(nodes, {
+        filters,
 
-            ...filters,
+        setFilters,
+
+        [
+
+            {
+
+                key: 'category',
+
+                label: 'Category',
+
+                all: '',
+
+                options: categoryOptions
+
+            },
+
+            {
+
+                key: 'status',
+
+                label: 'Course Status',
+
+                all: 'all',
+
+                options: [
+
+                    option('all', 'All Courses'),
+
+                    option('active', 'Active'),
+
+                    option('archived', 'Archived')
+
+                ]
+
+            },
+
+            {
+
+                key: 'assignments',
+
+                label: 'Instructor Assignments',
+
+                all: 'all',
+
+                options: [
+
+                    option('all', 'All Courses'),
+
+                    option('with', 'With Instructors'),
+
+                    option('without', 'Without Instructors')
+
+                ]
+
+            }
+
+        ],
+
+        q => filterCourseTree(nodes, {
+
+            ...q,
 
             predicate: course =>
 
                 (
-                    filters.status === 'all'
+
+                    q.status === 'all'
+
                     || (
-                        filters.status === 'active'
+
+                        q.status === 'active'
+
                             ? course.active
+
                             : !course.active
+
                     )
+
                 )
 
                 &&
 
                 (
-                    filters.assignments === 'all'
+
+                    q.assignments === 'all'
+
                     || (
-                        filters.assignments === 'with'
+
+                        q.assignments === 'with'
+
                             ? Number(course.assignmentcount || 0) > 0
+
                             : Number(course.assignmentcount || 0) === 0
+
                     )
+
                 )
 
         }),
 
-        [nodes, filters]
+        !treeLoading
+
+        && !academicLoading
+
+        && !academicError
+
+        && !error
+
+        && !busy
+
+        && loadedScope === (
+
+            String(yearId)
+
+            + ':'
+
+            + String(semesterId)
+
+        ),
+
+        updateFilter
 
     );
 
+
+    const filteredNodes = facet.result;
+
+
     const controls = [
 
-        {
-            key: 'category',
-            label: 'Category',
-            options: categoryOptions(nodes)
-        },
+        ...facet.controls,
 
         {
-            key: 'status',
-            label: 'Course Status',
-            options: [
-                option('active', 'Active'),
-                option('archived', 'Archived'),
-                option('all', 'All Courses')
-            ]
-        },
 
-        {
-            key: 'assignments',
-            label: 'Instructor Assignments',
-            options: [
-                option('all', 'All Courses'),
-                option('with', 'With Instructors'),
-                option('without', 'Without Instructors')
-            ]
-        },
-
-        {
             key: 'sort',
+
             label: 'Sort Within Categories',
-            options: sortOptions
+
+            options: sortOptions,
+
+            value: filters.sort,
+
+            onChange: value => updateFilter('sort', value)
+
         }
 
-    ].map(control => ({
+    ];
 
-        ...control,
-
-        value: filters[control.key],
-
-        onChange: value => updateFilter(control.key, value)
-
-    }));
 
     const writable = years.find(
         year => String(year.id) === yearId
@@ -577,9 +669,13 @@ export default function CourseCatalogue({
                             placeholder="Search course, overview or category..."
                             filters={controls}
                             disabled={busy}
-                            onReset={() =>
-                                setFilters({ ...DEFAULT_FILTERS })
-                            }
+                            onReset={() => setFilters({
+
+        ...DEFAULT_FILTERS,
+
+        status: 'all'
+
+    })}
                         />
 
                     )}

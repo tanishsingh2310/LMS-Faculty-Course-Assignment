@@ -1,3 +1,4 @@
+import { useCascadingFilters } from '../utils/useCascadingFilters.js';
 import React, { useState, useEffect } from 'react';
 
 import {
@@ -317,54 +318,189 @@ export default function AssignedInstructors({
     }
 
 
-    const filtered = sortedRows(
+    const facet = useCascadingFilters(
 
-        dataRows.filter(row =>
+        query,
+
+        setQuery,
+
+        [
+
+            {
+
+                key: 'type',
+
+                label: 'Role',
+
+                all: '',
+
+                options: r => optionsFor(
+
+                    r,
+
+                    'stafflabel',
+
+                    'All Roles'
+
+                )
+
+            },
+
+            {
+
+                key: 'department',
+
+                label: 'Department',
+
+                all: '',
+
+                options: r => optionsFor(
+
+                    r,
+
+                    'department',
+
+                    'All Departments'
+
+                )
+
+            },
+
+            {
+
+                key: 'school',
+
+                label: 'Branch / School',
+
+                all: '',
+
+                options: r => optionsFor(
+
+                    r,
+
+                    'school',
+
+                    'All Branches / Schools'
+
+                )
+
+            },
+
+            {
+
+                key: 'assignmentstatus',
+
+                label: 'Assignment Status',
+
+                all: 'all',
+
+                options: [
+
+                    option('all', 'All Assignments'),
+
+                    option('active', 'Active'),
+
+                    option('unassigned', 'Unassigned')
+
+                ]
+
+            },
+
+            {
+
+                key: 'availability',
+
+                label: 'Course Availability',
+
+                all: 'all',
+
+                options: [
+
+                    option('all', 'All Courses'),
+
+                    option('existing', 'Available'),
+
+                    option('missing', 'Missing Course')
+
+                ]
+
+            }
+
+        ],
+
+        q => dataRows.filter(row =>
 
             matchesSearch(
-                query.search,
+
+                q.search,
+
                 row.name,
+
                 row.designation,
+
                 row.stafflabel,
+
                 row.department,
+
                 row.school,
+
                 row.fullname,
+
                 row.shortname,
+
                 row.overview
+
             )
 
-            && equalsFilter(
-                row.stafflabel,
-                query.type
-            )
+            && equalsFilter(row.stafflabel, q.type)
 
-            && equalsFilter(
-                row.department,
-                query.department
-            )
+            && equalsFilter(row.department, q.department)
 
-            && equalsFilter(
-                row.school,
-                query.school
+            && equalsFilter(row.school, q.school)
+
+            && (
+
+                q.assignmentstatus === 'all'
+
+                || row.assignmentstatus === q.assignmentstatus
+
             )
 
             && (
-                query.assignmentstatus === 'all'
-                || row.assignmentstatus === query.assignmentstatus
-            )
 
-            && (
-                query.availability === 'all'
+                q.availability === 'all'
+
                 || (
-                    query.availability === 'missing'
+
+                    q.availability === 'missing'
+
                         ? row.courseexists === false
+
                         : row.courseexists !== false
+
                 )
+
             )
 
         ),
 
+        !loading
+
+        && !error
+
+        && !busy
+
+        && Number(course?.id) === Number(id)
+
+    );
+
+
+    const filtered = sortedRows(
+
+        facet.result,
+
         query.sort,
+
         query.direction
 
     );
@@ -373,81 +509,15 @@ export default function AssignedInstructors({
     const paged = pageRows(
 
         filtered,
-        query.page,
+
+        facet.query.page,
+
         query.pagesize
 
     );
 
 
-    const filters = [
-
-        {
-            key: 'type',
-            label: 'Role',
-
-            options: optionsFor(
-                dataRows,
-                'stafflabel',
-                'All Roles'
-            )
-        },
-
-        {
-            key: 'department',
-            label: 'Department',
-
-            options: optionsFor(
-                dataRows,
-                'department',
-                'All Departments'
-            )
-        },
-
-        {
-            key: 'school',
-            label: 'Branch / School',
-
-            options: optionsFor(
-                dataRows,
-                'school',
-                'All Branches / Schools'
-            )
-        },
-
-        {
-            key: 'assignmentstatus',
-            label: 'Assignment Status',
-
-            options: [
-                option('active', 'Active'),
-                option('unassigned', 'Unassigned'),
-                option('all', 'All Assignments')
-            ]
-        },
-
-        {
-            key: 'availability',
-            label: 'Course Availability',
-
-            options: [
-                option('all', 'All Courses'),
-                option('existing', 'Available'),
-                option('missing', 'Missing Course')
-            ]
-        }
-
-    ].map(control => ({
-
-        ...control,
-
-        value: query[control.key],
-
-        onChange: value =>
-            updateQuery({
-                [control.key]: value
-            })
-
-    }));
+    const filters = facet.controls;
 
 
     const columns = [
@@ -773,9 +843,13 @@ export default function AssignedInstructors({
                                 updateQuery({ pagesize })
                             }
 
-                            onReset={() =>
-                                setQuery({ ...DEFAULT_QUERY })
-                            }
+                            onReset={() => setQuery({
+
+        ...DEFAULT_QUERY,
+
+        assignmentstatus: 'all'
+
+    })}
 
                             disabled={busy}
 

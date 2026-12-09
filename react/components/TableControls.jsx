@@ -21,7 +21,8 @@ export function TableControls({
     pageSize = 20,
     onPageSize,
     onReset,
-    disabled = false
+    disabled = false,
+    filtersDisabled = false
 }) {
 
     const id = useId();
@@ -67,7 +68,7 @@ export function TableControls({
                         id={`${id}-${filter.key}`}
                         className="form-select"
                         value={filter.value}
-                        disabled={disabled}
+                        disabled={disabled || filtersDisabled}
                         onChange={event =>
                             filter.onChange(event.target.value)
                         }

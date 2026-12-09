@@ -1,3 +1,4 @@
+import { useCascadingFilters } from '../utils/useCascadingFilters.js';
 import React, { useEffect, useMemo, useState } from 'react';
 import { CalendarDays, Download, RefreshCw, Lock, Play } from 'lucide-react';
 import Breadcrumb from '../components/Breadcrumb';
@@ -24,11 +25,100 @@ function downloadReport(rows,source,target) {
 function Report({rows,source,target}) {
     const [q,setQ]=useState(defaults);
     const update=patch=>setQ(old=>({...old,...patch,page:0}));
-    const filtered=useMemo(()=>sortedRows(rows.filter(r=>(q.status==='all'||r.status===q.status)&&matchesSearch(q.search,r.fullname,r.sourcepath,r.targetpath,r.message)),q.sort,q.direction),[rows,q]);
-    const paged=pageRows(filtered,q.page,q.pagesize);
+    const facet = useCascadingFilters(
+
+        q,
+
+        setQ,
+
+        [
+
+            {
+
+                key: 'status',
+
+                label: 'Copy Status',
+
+                all: 'all',
+
+                options: [
+
+                    option('all', 'All Statuses'),
+
+                    ...[
+
+                        'ready',
+
+                        'pending',
+
+                        'copied',
+
+                        'existing',
+
+                        'blocked'
+
+                    ].map(v => option(v, labels[v]))
+
+                ]
+
+            }
+
+        ],
+
+        state => rows.filter(r =>
+
+            (
+
+                state.status === 'all'
+
+                || r.status === state.status
+
+            )
+
+            && matchesSearch(
+
+                state.search,
+
+                r.fullname,
+
+                r.sourcepath,
+
+                r.targetpath,
+
+                r.message
+
+            )
+
+        )
+
+    );
+
+
+    const filtered = sortedRows(
+
+        facet.result,
+
+        q.sort,
+
+        q.direction
+
+    );
+
+
+    const paged = pageRows(
+
+        filtered,
+
+        facet.query.page,
+
+        q.pagesize
+
+    );
+
+
     return <div className="card lfm-staff-panel lfm-rollover-report">
         <div className="card-body lfm-table-toolbar"><div><h2 className="lfm-section-title">Course Copy Report</h2><p className="small text-muted mb-0">{source} → {target} · {filtered.length} of {rows.length} courses</p></div><button type="button" className="btn btn-outline-secondary lfm-inline-button" onClick={()=>downloadReport(rows,source,target)}><Download size={16}/> Download Report</button></div>
-        <TableControls search={q.search} onSearch={search=>update({search})} placeholder="Search courses or category paths..." filters={[{key:'status',label:'Copy Status',value:q.status,options:[option('all','All Statuses'),...['ready','pending','copied','existing','blocked'].map(v=>option(v,labels[v]))],onChange:status=>update({status})}]} pageSize={q.pagesize} onPageSize={pagesize=>update({pagesize})} onReset={()=>setQ(defaults)}/>
+        <TableControls search={q.search} onSearch={search=>update({search})} placeholder="Search courses or category paths..." filters={facet.controls} pageSize={q.pagesize} onPageSize={pagesize=>update({pagesize})} onReset={()=>setQ(defaults)}/>
         <div className="table-responsive"><table className="table table-hover align-middle mb-0 lfm-staff-table"><thead><tr>{[['Course','fullname'],['Source Category','sourcepath'],['Destination Category','targetpath'],['Status','status']].map(([label,field])=><SortableHeader key={field} label={label} field={field} sortKey={q.sort} direction={q.direction} onSort={(sort,direction)=>update({sort,direction})}/>)}<th scope="col">Details</th></tr></thead><tbody>{paged.rows.map(r=><tr key={r.sourceid}><td><strong>{r.fullname}</strong></td><td>{r.sourcepath||'—'}</td><td>{r.targetpath||'—'}</td><td className={r.status==='blocked'?'text-danger':r.status==='copied'?'text-success':''}>{labels[r.status]||r.status}</td><td>{r.message}</td></tr>)}{!paged.rows.length&&<tr><td colSpan={5} className="lfm-empty">No matching courses.</td></tr>}</tbody></table></div>
         <Pagination page={paged.page} pageSize={q.pagesize} total={filtered.length} noun="courses" onPage={page=>setQ(old=>({...old,page}))}/>
     </div>;

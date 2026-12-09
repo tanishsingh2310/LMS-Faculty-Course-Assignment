@@ -1,3 +1,4 @@
+import { useCascadingFilters } from '../utils/useCascadingFilters.js';
 import React, { useState, useEffect } from 'react';
 
 import { BookOpen, AlertCircle, FolderOpen } from 'lucide-react';
@@ -111,19 +112,77 @@ function SemesterCourses({
 
     const allCourses = nodes.flatMap(collectCourses);
 
-    const filteredNodes = filterCourseTree(nodes, {
+    const facet = useCascadingFilters(
 
-        ...filters,
+        filters,
 
-        predicate: course =>
-            filters.status === 'all'
-            || (
-                filters.status === 'assigned'
-                    ? assigned.has(Number(course.id))
-                    : !assigned.has(Number(course.id))
-            )
+        setFilters,
 
-    });
+        [
+
+            {
+
+                key: 'category',
+
+                label: 'Category',
+
+                all: '',
+
+                options: categoryOptions
+
+            },
+
+            {
+
+                key: 'status',
+
+                label: 'Assignment Status',
+
+                all: 'all',
+
+                options: [
+
+                    option('all', 'All Courses'),
+
+                    option('available', 'Available / Unassigned'),
+
+                    option('assigned', 'Already Assigned')
+
+                ]
+
+            }
+
+        ],
+
+        q => filterCourseTree(nodes, {
+
+            ...q,
+
+            predicate: course =>
+
+                q.status === 'all'
+
+                || (
+
+                    q.status === 'assigned'
+
+                        ? assigned.has(Number(course.id))
+
+                        : !assigned.has(Number(course.id))
+
+                )
+
+        }),
+
+        !loading && !error && !busy,
+
+        updateFilter
+
+    );
+
+
+    const filteredNodes = facet.result;
+
 
     const visibleCourses =
         filteredNodes.flatMap(collectCourses);
@@ -143,38 +202,24 @@ function SemesterCourses({
 
     const controls = [
 
-        {
-            key: 'category',
-            label: 'Category',
-            options: categoryOptions(nodes)
-        },
+        ...facet.controls,
 
         {
-            key: 'status',
-            label: 'Assignment Status',
-            options: [
-                option('all', 'All Courses'),
-                option('available', 'Available / Unassigned'),
-                option('assigned', 'Already Assigned')
-            ]
-        },
 
-        {
             key: 'sort',
+
             label: 'Sort Within Categories',
-            options: treeSortOptions
+
+            options: treeSortOptions,
+
+            value: filters.sort,
+
+            onChange: value => updateFilter('sort', value)
+
         }
 
-    ].map(control => ({
+    ];
 
-        ...control,
-
-        value: filters[control.key],
-
-        onChange: value =>
-            updateFilter(control.key, value)
-
-    }));
 
     const selectedCourses = allCourses.filter(
         course => selected.has(Number(course.id))

@@ -1,3 +1,4 @@
+import { useCascadingFilters } from '../utils/useCascadingFilters.js';
 import React, {
     useState,
     useRef
@@ -278,17 +279,170 @@ function ResultsTable({ rows, mode }) {
     const updateQuery = values => setQuery(previous => ({ ...previous, ...values, page: 0 }));
     const availableStatuses = mode === 'import' ? ['imported', 'skipped', 'failed'] : ['ready', 'duplicate', 'invalid'];
     const dataRows = rows.map(row => ({ ...row, categorylabel: row.categorypath ? `${row.categoryid} — ${row.categorypath}` : `${row.categoryid || '—'} — Category unavailable` }));
-    const filtered = sortedRows(dataRows.filter(row =>
-        matchesSearch(query.search, row.row, row.fullname, row.overview, row.categorylabel, row.imagename, row.imagestatus, row.overviewstatus, row.overviewerror, row.status, row.message) &&
-        equalsFilter(row.status, query.status) && equalsFilter(row.categorylabel, query.category) && equalsFilter(row.imagestatus, query.image) && equalsFilter(row.overviewstatus, query.overview)
-    ), query.sort, query.direction);
-    const paged = pageRows(filtered, query.page, query.pagesize);
-    const filters = [
-        { key: 'status', label: 'Record Status', options: [option('', 'All Records'), ...availableStatuses.map(status => option(status, statuses[status].label))] },
-        { key: 'category', label: 'Category', options: optionsFor(dataRows, 'categorylabel', 'All Categories') },
-        { key: 'image', label: 'Image Status', options: optionsFor(dataRows, 'imagestatus', 'All Images') },
-        { key: 'overview', label: 'Overview Status', options: optionsFor(dataRows, 'overviewstatus', 'All Overviews') }
-    ].map(control => ({ ...control, value: query[control.key], onChange: value => updateQuery({ [control.key]: value }) }));
+    const facet = useCascadingFilters(
+
+        query,
+
+        setQuery,
+
+        [
+
+            {
+
+                key: 'status',
+
+                label: 'Record Status',
+
+                all: '',
+
+                options: [
+
+                    option('', 'All Records'),
+
+                    ...availableStatuses.map(
+
+                        status => option(
+
+                            status,
+
+                            statuses[status].label
+
+                        )
+
+                    )
+
+                ]
+
+            },
+
+            {
+
+                key: 'category',
+
+                label: 'Category',
+
+                all: '',
+
+                options: r => optionsFor(
+
+                    r,
+
+                    'categorylabel',
+
+                    'All Categories'
+
+                )
+
+            },
+
+            {
+
+                key: 'image',
+
+                label: 'Image Status',
+
+                all: '',
+
+                options: r => optionsFor(
+
+                    r,
+
+                    'imagestatus',
+
+                    'All Images'
+
+                )
+
+            },
+
+            {
+
+                key: 'overview',
+
+                label: 'Overview Status',
+
+                all: '',
+
+                options: r => optionsFor(
+
+                    r,
+
+                    'overviewstatus',
+
+                    'All Overviews'
+
+                )
+
+            }
+
+        ],
+
+        q => dataRows.filter(row =>
+
+            matchesSearch(
+
+                q.search,
+
+                row.row,
+
+                row.fullname,
+
+                row.overview,
+
+                row.categorylabel,
+
+                row.imagename,
+
+                row.imagestatus,
+
+                row.overviewstatus,
+
+                row.overviewerror,
+
+                row.status,
+
+                row.message
+
+            )
+
+            && equalsFilter(row.status, q.status)
+
+            && equalsFilter(row.categorylabel, q.category)
+
+            && equalsFilter(row.imagestatus, q.image)
+
+            && equalsFilter(row.overviewstatus, q.overview)
+
+        )
+
+    );
+
+
+    const filtered = sortedRows(
+
+        facet.result,
+
+        query.sort,
+
+        query.direction
+
+    );
+
+
+    const paged = pageRows(
+
+        filtered,
+
+        facet.query.page,
+
+        query.pagesize
+
+    );
+
+
+    const filters = facet.controls;
+
+
     const columns = [ ['Record','row'], ['Course Full Name','fullname'], ['Category','categorylabel'], ['Course Overview','overview'], ['Image','imagename'], ['Status','status'], ['Details','message'] ];
     return (
         <>

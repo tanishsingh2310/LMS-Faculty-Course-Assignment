@@ -166,10 +166,51 @@ export default function StaffList({ api, type }) {
                     data.page ?? query.page
                 );
 
-                setOptions(data.filters ?? {
-                    departments: [],
-                    schools: []
-                });
+                setOptions(data.filters || {});
+
+
+                // Apply validated selections
+                // returned by the server.
+
+                if (
+
+                    data.selection
+
+                    && [
+
+                        'department',
+
+                        'school',
+
+                        'coursestatus'
+
+                    ].some(
+
+                        key => data.selection[key] !== query[key]
+
+                    )
+
+                ) {
+
+                    setQuery(previous =>
+
+                        previous === query
+
+                            ? {
+
+                                ...previous,
+
+                                ...data.selection,
+
+                                page: 0
+
+                            }
+
+                            : previous
+
+                    );
+
+                }
 
             } catch (err) {
 
@@ -236,18 +277,26 @@ export default function StaffList({ api, type }) {
 
                 {
                     value: 'all',
-                    label: `All ${config.title}`
+                    label: 'All ' + config.title
                 },
 
-                {
-                    value: 'with',
-                    label: 'With Active Courses'
-                },
+                ...[
 
-                {
-                    value: 'without',
-                    label: 'Without Active Courses'
-                }
+                    {
+                        value: 'with',
+                        label: 'With Active Courses'
+                    },
+
+                    {
+                        value: 'without',
+                        label: 'Without Active Courses'
+                    }
+
+                ].filter(o =>
+
+                    (options.coursestatus || []).includes(o.value)
+
+                )
 
             ],
 
@@ -333,6 +382,7 @@ export default function StaffList({ api, type }) {
                     }
 
                     filters={filters}
+                    filtersDisabled={loading}
 
                     pageSize={query.pagesize}
 
