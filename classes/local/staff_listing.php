@@ -271,100 +271,287 @@ final class staff_listing {
             $sqlparams
         );
 
-        $departments = [];
-        $schools = [];
-        $rows = [];
+        $eligible = [];
 
         try {
 
             foreach ($records as $user) {
 
                 $row = [
-                    'id' => (int) $user->id,
+
+                    'id' => (int)$user->id,
+
                     'type' => $type,
+
                     'name' => staff::name($user),
-                    'designation' => (string) $user->idnumber,
-                    'department' => trim(
-                        (string) $user->department
-                    ),
-                    'school' => trim(
-                        (string) $user->institution
-                    ),
-                    'email' => (string) $user->email,
-                    'coursecount' => (int) $user->coursecount,
+
+                    'designation' =>
+                        (string)$user->idnumber,
+
+                    'department' =>
+                        trim((string)$user->department),
+
+                    'school' =>
+                        trim((string)$user->institution),
+
+                    'email' =>
+                        (string)$user->email,
+
+                    'coursecount' =>
+                        (int)$user->coursecount,
+
                 ];
 
 
-                // Collect filter options from all
-                // eligible staff of the selected type.
+                $haystack = \core_text::strtolower(
 
-                $departments[] = $row['department'];
-
-                $schools[] = $row['school'];
-
-
-                // Search across the displayed profile fields.
-
-                $searchable = \core_text::strtolower(
                     implode(' ', [
+
                         $row['name'],
+
                         $row['designation'],
+
                         $row['department'],
+
                         $row['school'],
+
                     ])
+
                 );
 
-                if (
-                    $search !== ''
-                    && !str_contains($searchable, $search)
-                ) {
-                    continue;
-                }
-
-
-                // Department filter.
 
                 if (
-                    $department !== ''
-                    && $row['department'] !== $department
+                    $search === ''
+                    || str_contains($haystack, $search)
                 ) {
-                    continue;
+
+                    $eligible[] = $row;
+
                 }
 
-
-                // Branch / School filter.
-
-                if (
-                    $school !== ''
-                    && $row['school'] !== $school
-                ) {
-                    continue;
-                }
-
-
-                // Active course status filter.
-
-                if (
-                    $status === 'with'
-                    && $row['coursecount'] === 0
-                ) {
-                    continue;
-                }
-
-                if (
-                    $status === 'without'
-                    && $row['coursecount'] > 0
-                ) {
-                    continue;
-                }
-
-                $rows[] = $row;
             }
 
         } finally {
 
             $records->close();
+
         }
+
+
+        // Unrestricted filter values.
+
+        $all = [
+
+            'department' => '',
+
+            'school' => '',
+
+            'coursestatus' => 'all',
+
+        ];
+
+
+        $requested = [
+
+            'department' => $department,
+
+            'school' => $school,
+
+            'coursestatus' => $status,
+
+        ];
+
+
+        // Determine whether a user matches
+        // a given combination of filters.
+
+        $matches = static function(
+            array $row,
+            array $q
+        ): bool {
+
+            return (
+
+                $q['department'] === ''
+
+                || $row['department'] === $q['department']
+
+            )
+
+            && (
+
+                $q['school'] === ''
+
+                || $row['school'] === $q['school']
+
+            )
+
+            && (
+
+                $q['coursestatus'] === 'all'
+
+                || $q['coursestatus'] === (
+
+                    $row['coursecount'] > 0
+
+                        ? 'with'
+
+                        : 'without'
+
+                )
+
+            );
+
+        };
+
+
+        $find = static fn(array $q): array =>
+
+            array_values(
+
+                array_filter(
+
+                    $eligible,
+
+                    static fn(array $row): bool =>
+
+                        $matches($row, $q)
+
+                )
+
+            );
+
+
+        // Remove selections that no longer have
+        // matching records.
+
+        $selection = $all;
+
+
+        foreach ($all as $key => $default) {
+
+            $candidate = array_replace(
+
+                $selection,
+
+                [$key => $requested[$key]]
+
+            );
+
+
+            if (
+
+                $requested[$key] !== $default
+
+                && $find($candidate)
+
+            ) {
+
+                $selection = $candidate;
+
+            }
+
+        }
+
+
+        if ($selection !== $requested) {
+
+            $page = 0;
+
+        }
+
+
+        // Department options depend on the selected
+        // school, course status and search.
+
+        $departments = self::unique_values(
+
+            array_column(
+
+                $find(
+
+                    array_replace(
+
+                        $selection,
+
+                        ['department' => '']
+
+                    )
+
+                ),
+
+                'department'
+
+            )
+
+        );
+
+
+        // School options depend on the selected
+        // department, course status and search.
+
+        $schools = self::unique_values(
+
+            array_column(
+
+                $find(
+
+                    array_replace(
+
+                        $selection,
+
+                        ['school' => '']
+
+                    )
+
+                ),
+
+                'school'
+
+            )
+
+        );
+
+
+        // Course status options depend on the selected
+        // department, school and search.
+
+        $statuses = array_values(
+
+            array_unique(
+
+                array_map(
+
+                    static fn(array $row): string =>
+
+                        $row['coursecount'] > 0
+
+                            ? 'with'
+
+                            : 'without',
+
+                    $find(
+
+                        array_replace(
+
+                            $selection,
+
+                            ['coursestatus' => 'all']
+
+                        )
+
+                    )
+
+                )
+
+            )
+
+        );
+
+
+        // Complete filtered result before pagination.
+
+        $rows = $find($selection);
 
 
         // Sort the complete filtered result,
@@ -429,12 +616,16 @@ final class staff_listing {
             'pagesize' => $pagesize,
 
             'filters' => [
-                'departments' =>
-                    self::unique_values($departments),
 
-                'schools' =>
-                    self::unique_values($schools),
+                'departments' => $departments,
+
+                'schools' => $schools,
+
+                'coursestatus' => $statuses,
+
             ],
+
+            'selection' => $selection,
         ];
     }
 }
