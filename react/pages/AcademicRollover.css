@@ -1,6 +1,241 @@
-.lfm .lfm-rollover-years,.lfm .lfm-rollover-metrics {display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:12px;}
-.lfm .lfm-rollover-years>div,.lfm .lfm-rollover-metrics>div {display:flex;flex-direction:column;gap:7px;padding:14px;border:1px solid var(--lfm-border);border-radius:10px;background:var(--lfm-surface);color:var(--lfm-text);}
-.lfm .lfm-rollover-years span,.lfm .lfm-rollover-metrics span {font-size:13px;display:flex;align-items:center;gap:5px;}
-.lfm .lfm-rollover-metrics strong {font-size:24px;color:var(--lfm-primary);}
-.lfm .lfm-rollover-report .lfm-staff-table {min-width:900px;}
-.lfm .lfm-year-state {display:flex;align-items:center;gap:8px;margin-top:14px;}
+/* ==================================================
+   ACADEMIC YEAR AND COPY SUMMARY
+================================================== */
+
+.lfm .lfm-rollover-years,
+.lfm .lfm-rollover-metrics {
+
+    display: grid;
+
+    grid-template-columns:
+        repeat(auto-fit, minmax(155px, 1fr));
+
+    gap: 12px;
+}
+
+
+.lfm .lfm-rollover-years > div,
+.lfm .lfm-rollover-metrics > div {
+
+    display: flex;
+
+    flex-direction: column;
+
+    gap: 7px;
+
+    padding: 14px;
+
+    border: 1px solid var(--lfm-border);
+
+    border-radius: 10px;
+
+    background: var(--lfm-surface);
+
+    color: var(--lfm-text);
+
+    overflow-wrap: anywhere;
+}
+
+
+.lfm .lfm-rollover-years span,
+.lfm .lfm-rollover-metrics span {
+
+    font-size: 13px;
+
+    display: flex;
+
+    align-items: center;
+
+    gap: 5px;
+}
+
+
+.lfm .lfm-rollover-metrics strong {
+
+    font-size: 24px;
+
+    color: var(--lfm-primary);
+}
+
+
+.lfm .lfm-year-state {
+
+    display: flex;
+
+    align-items: center;
+
+    gap: 8px;
+
+    margin-top: 14px;
+}
+
+
+/* ==================================================
+   COMBINED PAGE MODES
+================================================== */
+
+.lfm .lfm-copy-mode:not([hidden]) {
+
+    display: flex;
+
+    flex-direction: column;
+
+    gap: 20px;
+}
+
+
+.lfm .lfm-copy-mode[hidden] {
+
+    display: none !important;
+}
+
+
+/* ==================================================
+   SOURCE AND DESTINATION PANELS
+================================================== */
+
+.lfm .lfm-copy-scopes {
+
+    display: grid;
+
+    grid-template-columns:
+        repeat(2, minmax(0, 1fr));
+
+    gap: 16px;
+}
+
+
+.lfm .lfm-copy-scope {
+
+    min-width: 0;
+
+    padding: 16px;
+
+    border: 1px solid var(--lfm-border);
+
+    border-radius: 10px;
+
+    background: var(--lfm-surface);
+
+    display: flex;
+
+    flex-direction: column;
+
+    gap: 12px;
+}
+
+
+.lfm .lfm-copy-scope .lfm-form-field {
+
+    display: flex;
+
+    flex-direction: column;
+
+    gap: 6px;
+
+    margin: 0;
+}
+
+
+.lfm .lfm-copy-scope .form-select {
+
+    width: 100%;
+
+    min-width: 0;
+}
+
+
+/* ==================================================
+   COPY BUTTONS
+================================================== */
+
+.lfm .lfm-copy-actions {
+
+    display: flex;
+
+    align-items: center;
+
+    flex-wrap: wrap;
+
+    gap: 10px;
+}
+
+
+.lfm .lfm-rollover-report .lfm-copy-actions {
+
+    padding: 12px 20px;
+}
+
+
+.lfm .lfm-copy-actions .btn,
+.lfm .lfm-rollover-report .btn,
+.lfm .lfm-copy-entry-button {
+
+    height: auto !important;
+
+    min-height: 38px;
+
+    white-space: normal;
+
+    line-height: 1.4;
+
+    overflow-wrap: normal;
+}
+
+
+/* ==================================================
+   COPY PREVIEW AND ROLLOVER TABLE
+================================================== */
+
+.lfm .lfm-rollover-report .lfm-staff-table {
+
+    min-width: 1050px;
+
+    table-layout: auto;
+}
+
+
+.lfm .lfm-copy-table th,
+.lfm .lfm-copy-table td {
+
+    vertical-align: middle;
+
+    overflow-wrap: anywhere;
+}
+
+
+.lfm .lfm-copy-category {
+
+    min-width: 240px;
+
+    max-width: 340px;
+
+    width: 100%;
+
+    height: auto;
+
+    min-height: 38px;
+}
+
+
+/* ==================================================
+   RESPONSIVE LAYOUT
+================================================== */
+
+@media (max-width: 700px) {
+
+    .lfm .lfm-copy-scopes {
+
+        grid-template-columns: 1fr;
+    }
+
+    .lfm .lfm-copy-actions .btn {
+
+        max-width: 100%;
+    }
+
+    .lfm .lfm-copy-scope {
+
+        padding: 12px;
+    }
+}

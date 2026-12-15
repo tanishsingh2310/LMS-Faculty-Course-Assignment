@@ -4,7 +4,10 @@ import { createRoot } from 'react-dom/client';
 
 import { App } from './app.jsx';
 
-import { previewApi } from './data/mockStaffListApi.js';
+import {
+    previewApi
+} from './data/mockCatalogueCopyApi.js';
+
 
 // Bootstrap is used only in standalone development.
 
@@ -19,6 +22,9 @@ const root = document.getElementById(
 
 root.dataset.preview = 'true';
 
+
 createRoot(root).render(
+
     <App api={previewApi} />
+
 );
