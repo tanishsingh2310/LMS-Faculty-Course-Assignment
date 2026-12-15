@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 
 import {
     Copy,
@@ -61,21 +61,23 @@ const defaults = {
     pagesize: 20
 };
 
-const date = v =>
-    v ? new Date(Number(v) * 1000).toLocaleString() : '—';
+const date = value =>
+    value
+        ? new Date(Number(value) * 1000).toLocaleString()
+        : '—';
 
-const number = v => Number(v) || 0;
+const number = value => Number(value) || 0;
 
-const key = v => v ? String(v) : '';
+const key = value => value ? String(value) : '';
 
 
 // ==================================================
 // CSV REPORT
 // ==================================================
 
-function csvCell(v) {
+function csvCell(value) {
 
-    let text = String(v ?? '');
+    let text = String(value ?? '');
 
     if (
         /^\s*[=+\-@＝＋－＠]/.test(text)
@@ -85,6 +87,7 @@ function csvCell(v) {
     }
 
     return '"' + text.replace(/"/g, '""') + '"';
+
 }
 
 
@@ -102,24 +105,20 @@ function downloadReport(rows, source, target) {
             'details'
         ],
 
-        ...rows.map(r => [
+        ...rows.map(row => [
 
             source,
-
             target,
-
-            r.fullname,
-
-            r.sourcepath,
-
-            r.targetpath,
-
-            labels[r.status] || r.status,
-
-            r.message
+            row.fullname,
+            row.sourcepath,
+            row.targetpath,
+            labels[row.status] || row.status,
+            row.message
 
         ])
+
     ];
+
 
     const url = URL.createObjectURL(
 
@@ -129,15 +128,18 @@ function downloadReport(rows, source, target) {
                 '\uFEFF',
 
                 data.map(
-                    r => r.map(csvCell).join(',')
+                    row => row.map(csvCell).join(',')
                 ).join('\r\n')
             ],
 
             {
                 type: 'text/csv;charset=utf-8'
             }
+
         )
+
     );
+
 
     const a = document.createElement('a');
 
@@ -155,23 +157,29 @@ function downloadReport(rows, source, target) {
         () => URL.revokeObjectURL(url),
         1000
     );
+
 }
 
 
 // ==================================================
-// SHARED REPORT FILTERS
+// SHARED CASCADING REPORT FILTERS
 // ==================================================
 
 function useReport(rows) {
 
     const [q, setQ] = useState({ ...defaults });
 
+
     const update = patch =>
+
         setQ(old => ({
+
             ...old,
             ...patch,
             page: 0
+
         }));
+
 
     const facet = useCascadingFilters(
 
@@ -183,100 +191,154 @@ function useReport(rows) {
 
             {
                 key: 'category',
+
                 label: 'Source Category',
+
                 all: '',
-                options: r => optionsFor(
-                    r,
+
+                options: rows => optionsFor(
+
+                    rows,
+
                     'sourcepath',
+
                     'All Categories'
+
                 )
             },
 
             {
                 key: 'status',
+
                 label: 'Copy Status',
+
                 all: 'all',
+
                 options: [
 
                     option('all', 'All Statuses'),
 
                     ...[
+
                         'ready',
+
                         'pending',
+
                         'copied',
+
                         'existing',
+
                         'blocked'
-                    ].map(v => option(v, labels[v]))
+
+                    ].map(value => option(
+
+                        value,
+
+                        labels[value]
+
+                    ))
 
                 ]
             }
 
         ],
 
-        f => rows.filter(r =>
+        filters => rows.filter(row =>
 
             (
-                !f.category
-                || r.sourcepath === f.category
+
+                !filters.category
+
+                || row.sourcepath === filters.category
+
             )
 
             &&
 
             (
-                f.status === 'all'
-                || r.status === f.status
+
+                filters.status === 'all'
+
+                || row.status === filters.status
+
             )
 
             && matchesSearch(
 
-                f.search,
+                filters.search,
 
-                r.fullname,
+                row.fullname,
 
-                r.sourcepath,
+                row.sourcepath,
 
-                r.targetpath,
+                row.targetpath,
 
-                r.message
+                row.message
 
             )
 
         )
+
     );
+
 
     const filtered = sortedRows(
+
         facet.result,
+
         q.sort,
+
         q.direction
+
     );
+
 
     const paged = pageRows(
+
         filtered,
+
         facet.query.page,
+
         q.pagesize
+
     );
 
+
     return {
+
         q,
+
         setQ,
+
         update,
+
         filters: facet.controls,
+
         filtered,
+
         paged
+
     };
+
 }
 
 
 // ==================================================
-// SHARED COPY REPORT
+// SHARED COPY REPORT TABLE
 // ==================================================
 
 function Report({
+
     rows,
+
     source,
+
     target,
+
     busy = false,
+
     manual
+
 }) {
 
     const {
@@ -295,7 +357,8 @@ function Report({
 
     } = useReport(rows);
 
-    const cols = [
+
+    const columns = [
 
         ['Course', 'fullname'],
 
@@ -306,6 +369,7 @@ function Report({
         ['Status', 'status']
 
     ];
+
 
     return (
 
@@ -336,13 +400,19 @@ function Report({
 
                 </div>
 
+
                 <button
+
                     type="button"
+
                     className="btn btn-outline-secondary lfm-inline-button"
+
                     disabled={busy}
+
                     onClick={() =>
                         downloadReport(rows, source, target)
                     }
+
                 >
 
                     <Download size={16} />
@@ -352,6 +422,7 @@ function Report({
                 </button>
 
             </div>
+
 
             <TableControls
 
@@ -373,33 +444,46 @@ function Report({
 
             />
 
+
             {manual && (
 
                 <div className="lfm-copy-actions">
 
                     <button
+
                         type="button"
+
                         className="btn btn-outline-secondary"
+
                         disabled={busy || manual.dirty}
+
                         onClick={() =>
                             manual.selectMatching(filtered)
                         }
+
                     >
 
                         Select All Matching Ready
 
                     </button>
 
+
                     <button
+
                         type="button"
+
                         className="btn btn-outline-secondary"
+
                         disabled={busy}
+
                         onClick={manual.clear}
+
                     >
 
                         Clear Selection
 
                     </button>
+
 
                     <span>
 
@@ -407,8 +491,12 @@ function Report({
 
                         {' · '}
 
-                        {filtered.filter(
-                            r => manual.selected.has(r.sourceid)
+                        {filtered.filter(row =>
+
+                            manual.selected.has(
+                                Number(row.sourceid)
+                            )
+
                         ).length}
 
                         {' '}visible in filters
@@ -419,6 +507,7 @@ function Report({
 
             )}
 
+
             <div className="table-responsive">
 
                 <table className="table table-hover align-middle mb-0 lfm-staff-table lfm-copy-table">
@@ -428,10 +517,17 @@ function Report({
                         <tr>
 
                             {manual && (
-                                <th scope="col">Select</th>
+
+                                <th scope="col">
+
+                                    Select
+
+                                </th>
+
                             )}
 
-                            {cols.map(([label, field]) => (
+
+                            {columns.map(([label, field]) => (
 
                                 <SortableHeader
 
@@ -446,24 +542,37 @@ function Report({
                                     direction={q.direction}
 
                                     onSort={(sort, direction) =>
-                                        update({ sort, direction })
+
+                                        update({
+                                            sort,
+                                            direction
+                                        })
+
                                     }
 
                                 />
 
                             ))}
 
-                            <th scope="col">Details</th>
+
+                            <th scope="col">
+
+                                Details
+
+                            </th>
 
                         </tr>
 
                     </thead>
 
+
                     <tbody>
 
-                        {paged.rows.map(r => (
+                        {paged.rows.map(row => (
 
-                            <tr key={r.sourceid}>
+                            <tr key={row.sourceid}>
+
+                                {/* Instructor-free catalogue copying. */}
 
                                 {manual && (
 
@@ -475,23 +584,36 @@ function Report({
 
                                             className="form-check-input"
 
-                                            aria-label={`Select ${r.fullname}`}
+                                            aria-label={`Select ${row.fullname}`}
 
                                             checked={
-                                                manual.selected.has(r.sourceid)
+
+                                                manual.selected.has(
+                                                    Number(row.sourceid)
+                                                )
+
                                             }
 
                                             disabled={
+
                                                 busy
+
                                                 || manual.dirty
-                                                || r.status !== 'ready'
+
+                                                || row.status !== 'ready'
+
                                             }
 
-                                            onChange={e =>
+                                            onChange={event =>
+
                                                 manual.toggle(
-                                                    r.sourceid,
-                                                    e.target.checked
+
+                                                    Number(row.sourceid),
+
+                                                    event.target.checked
+
                                                 )
+
                                             }
 
                                         />
@@ -500,100 +622,228 @@ function Report({
 
                                 )}
 
+
                                 <td>
 
-                                    <strong>{r.fullname}</strong>
+                                    <strong>
+
+                                        {row.fullname}
+
+                                    </strong>
 
                                 </td>
 
-                                <td>{r.sourcepath || '—'}</td>
 
                                 <td>
 
-                                    {manual && r.status !== 'copied' ? (
+                                    {row.sourcepath || '—'}
 
-                                        <select
+                                </td>
 
-                                            className="form-select lfm-copy-category"
 
-                                            aria-label={`Destination for ${r.fullname}`}
+                                {/* =============================
+                                    UNRESTRICTED CATEGORY MAPPING
 
-                                            disabled={busy}
+                                    Every category within the
+                                    destination semester is shown.
 
-                                            value={key(
-                                                manual.overrides[r.sourceid]
-                                                ?? r.targetcategory
-                                            )}
+                                    No source category filtering.
+                                ============================= */}
 
-                                            onChange={e =>
-                                                manual.map(
-                                                    r.sourceid,
-                                                    number(e.target.value)
-                                                )
-                                            }
+                                <td>
 
-                                        >
+                                    {manual && row.status !== 'copied' ? (
 
-                                            <option value="">
+                                        <>
 
-                                                Automatic / unmapped
+                                            <select
 
-                                            </option>
+                                                className="form-select lfm-copy-category"
 
-                                            {manual.categories.map(c => (
+                                                aria-label={`Destination category for ${row.fullname}`}
 
-                                                <option
-                                                    key={c.id}
-                                                    value={c.id}
-                                                >
+                                                title={
 
-                                                    {c.path}
+                                                    manual.categories.find(
+
+                                                        category =>
+
+                                                            Number(category.id)
+
+                                                            === Number(
+
+                                                                manual.overrides[row.sourceid]
+
+                                                                ?? row.targetcategory
+
+                                                            )
+
+                                                    )?.path
+
+                                                    || 'Select a destination category'
+
+                                                }
+
+                                                disabled={busy}
+
+                                                value={key(
+
+                                                    manual.overrides[row.sourceid]
+
+                                                    ?? row.targetcategory
+
+                                                )}
+
+                                                onChange={event =>
+
+                                                    manual.map(
+
+                                                        Number(row.sourceid),
+
+                                                        Number(event.target.value)
+
+                                                    )
+
+                                                }
+
+                                            >
+
+                                                <option value="">
+
+                                                    Use Automatic Mapping
 
                                                 </option>
 
-                                            ))}
 
-                                        </select>
+                                                {manual.categories.map(category => (
+
+                                                    <option
+
+                                                        key={category.id}
+
+                                                        value={category.id}
+
+                                                    >
+
+                                                        {category.path}
+
+                                                    </option>
+
+                                                ))}
+
+                                            </select>
+
+
+                                            {manual.validatingId
+
+                                                === Number(row.sourceid)
+
+                                                && (
+
+                                                    <div
+
+                                                        className="small text-muted mt-2"
+
+                                                        role="status"
+
+                                                    >
+
+                                                        <span
+
+                                                            className="spinner-border spinner-border-sm me-2"
+
+                                                            aria-hidden="true"
+
+                                                        />
+
+                                                        Validating category...
+
+                                                    </div>
+
+                                                )
+
+                                            }
+
+
+                                            {row.targetpath
+
+                                                && manual.validatingId
+
+                                                    !== Number(row.sourceid)
+
+                                                && (
+
+                                                    <div className="small text-muted mt-2">
+
+                                                        {row.targetpath}
+
+                                                    </div>
+
+                                                )
+
+                                            }
+
+                                        </>
 
                                     ) : (
 
-                                        r.targetpath || '—'
+                                        row.targetpath || '—'
 
                                     )}
 
                                 </td>
 
+
                                 <td className={
 
-                                    r.status === 'blocked'
+                                    row.status === 'blocked'
 
                                         ? 'text-danger'
 
-                                        : r.status === 'copied'
+                                        : row.status === 'copied'
+
+                                            || row.status === 'ready'
 
                                             ? 'text-success'
 
-                                            : ''
+                                            : 'text-muted'
 
                                 }>
 
-                                    {labels[r.status] || r.status}
+                                    {manual?.validatingId
+
+                                        === Number(row.sourceid)
+
+                                        ? 'Validating...'
+
+                                        : labels[row.status] || row.status
+
+                                    }
 
                                 </td>
 
-                                <td>{r.message}</td>
+
+                                <td>
+
+                                    {row.message}
+
+                                </td>
 
                             </tr>
 
                         ))}
+
 
                         {!paged.rows.length && (
 
                             <tr>
 
                                 <td
+
                                     colSpan={manual ? 6 : 5}
+
                                     className="lfm-empty"
+
                                 >
 
                                     No matching courses.
@@ -610,6 +860,7 @@ function Report({
 
             </div>
 
+
             <Pagination
 
                 page={paged.page}
@@ -623,10 +874,15 @@ function Report({
                 disabled={busy}
 
                 onPage={page =>
+
                     setQ(old => ({
+
                         ...old,
+
                         page
+
                     }))
+
                 }
 
             />
@@ -634,11 +890,12 @@ function Report({
         </section>
 
     );
+
 }
 
 
 // ==================================================
-// SOURCE / DESTINATION SELECTORS
+// SOURCE AND DESTINATION ACADEMIC SELECTORS
 // ==================================================
 
 function Scope({
@@ -659,15 +916,23 @@ function Scope({
 
 }) {
 
-    const y = years.find(
-        x => key(x.id) === year
+    const selectedYear = years.find(
+
+        item => key(item.id) === year
+
     );
+
 
     return (
 
         <div className="lfm-copy-scope">
 
-            <h3 className="h6">{title}</h3>
+            <h3 className="h6">
+
+                {title}
+
+            </h3>
+
 
             <label className="lfm-form-field">
 
@@ -681,7 +946,9 @@ function Scope({
 
                     disabled={busy}
 
-                    onChange={e => onYear(e.target.value)}
+                    onChange={event =>
+                        onYear(event.target.value)
+                    }
 
                 >
 
@@ -691,15 +958,22 @@ function Scope({
 
                     </option>
 
-                    {years.map(x => (
 
-                        <option key={x.id} value={x.id}>
+                    {years.map(item => (
 
-                            {x.name}
+                        <option
+
+                            key={item.id}
+
+                            value={item.id}
+
+                        >
+
+                            {item.name}
 
                             {' — '}
 
-                            {labels[x.status] || x.status}
+                            {labels[item.status] || item.status}
 
                         </option>
 
@@ -708,6 +982,7 @@ function Scope({
                 </select>
 
             </label>
+
 
             <label className="lfm-form-field">
 
@@ -719,9 +994,11 @@ function Scope({
 
                     value={semester}
 
-                    disabled={busy || !y}
+                    disabled={busy || !selectedYear}
 
-                    onChange={e => onSemester(e.target.value)}
+                    onChange={event =>
+                        onSemester(event.target.value)
+                    }
 
                 >
 
@@ -731,13 +1008,20 @@ function Scope({
 
                     </option>
 
-                    {(y?.semesters || []).map(s => (
 
-                        <option key={s.id} value={s.id}>
+                    {(selectedYear?.semesters || []).map(item => (
 
-                            {s.name}
+                        <option
 
-                            {s.iscurrent ? ' — Current' : ''}
+                            key={item.id}
+
+                            value={item.id}
+
+                        >
+
+                            {item.name}
+
+                            {item.iscurrent ? ' — Current' : ''}
 
                         </option>
 
@@ -750,11 +1034,12 @@ function Scope({
         </div>
 
     );
+
 }
 
 
 // ==================================================
-// MANUAL COURSE COPY MODE
+// MANUAL COURSE COPY
 // ==================================================
 
 function ManualCopy({
@@ -775,62 +1060,121 @@ function ManualCopy({
 
     const years = data.years.filter(
 
-        y => y.validyear
-            && y.status !== 'unavailable'
+        year =>
+
+            year.validyear
+
+            && year.status !== 'unavailable'
 
     );
+
 
     const writable = years.filter(
-        y => y.cataloguewritable
+
+        year => year.cataloguewritable
+
     );
+
 
     const initial =
 
         years.find(
-            y => key(y.id) === key(initialYearId)
+
+            year => key(year.id) === key(initialYearId)
+
         )
 
         || years.find(
-            y => number(y.id) === number(data.currentyearid)
+
+            year =>
+
+                number(year.id)
+
+                === number(data.currentyearid)
+
         );
 
-    const initialSem =
+
+    const initialSemester =
 
         initial?.semesters.find(
-            s => key(s.id) === key(initialSemesterId)
+
+            semester =>
+
+                key(semester.id)
+
+                === key(initialSemesterId)
+
         )
 
         || initial?.semesters.find(
-            s => number(s.id) === number(data.currentsemesterid)
+
+            semester =>
+
+                number(semester.id)
+
+                === number(data.currentsemesterid)
+
         )
 
         || initial?.semesters[0];
 
-    const dest = initial?.cataloguewritable
+
+    const destination = initial?.cataloguewritable
 
         ? initial
 
         : writable.find(
-            y => number(y.id) === number(data.currentyearid)
+
+            year =>
+
+                number(year.id)
+
+                === number(data.currentyearid)
+
         ) || writable[0];
 
 
-    const [sy, setSy] = useState(key(initial?.id));
+    // ==============================================
+    // ACADEMIC SELECTION STATE
+    // ==============================================
 
-    const [ss, setSs] = useState(key(initialSem?.id));
+    const [sy, setSy] = useState(
 
-    const [ty, setTy] = useState(key(dest?.id));
+        key(initial?.id)
+
+    );
+
+    const [ss, setSs] = useState(
+
+        key(initialSemester?.id)
+
+    );
+
+    const [ty, setTy] = useState(
+
+        key(destination?.id)
+
+    );
 
     const [ts, setTs] = useState(
 
-        key(dest?.semesters.find(
+        key(destination?.semesters.find(
 
-            s => key(s.id) !== key(initialSem?.id)
+            semester =>
+
+                key(semester.id)
+
+                !== key(initialSemester?.id)
 
         )?.id)
 
     );
 
+
+    // ==============================================
+    // COPY PREVIEW STATE
+    // ==============================================
 
     const [rows, setRows] = useState([]);
 
@@ -850,31 +1194,49 @@ function ManualCopy({
 
     const [progress, setProgress] = useState('');
 
+    const [validatingId, setValidatingId] = useState(0);
+
+
+    // Prevent overlapping preview or copy requests.
+
+    const requestLock = useRef(false);
+
 
     const sourceYear = years.find(
-        y => key(y.id) === sy
+
+        year => key(year.id) === sy
+
     );
 
+
     const targetYear = writable.find(
-        y => key(y.id) === ty
+
+        year => key(year.id) === ty
+
     );
+
 
     const source =
 
         `${sourceYear?.name || ''} / ${
 
             sourceYear?.semesters.find(
-                s => key(s.id) === ss
+
+                semester => key(semester.id) === ss
+
             )?.name || ''
 
         }`;
+
 
     const target =
 
         `${targetYear?.name || ''} / ${
 
             targetYear?.semesters.find(
-                s => key(s.id) === ts
+
+                semester => key(semester.id) === ts
+
             )?.name || ''
 
         }`;
@@ -883,11 +1245,15 @@ function ManualCopy({
     const valid = Boolean(
 
         sourceYear?.semesters.some(
-            s => key(s.id) === ss
+
+            semester => key(semester.id) === ss
+
         )
 
         && targetYear?.semesters.some(
-            s => key(s.id) === ts
+
+            semester => key(semester.id) === ts
+
         )
 
         && ss !== ts
@@ -908,6 +1274,10 @@ function ManualCopy({
     };
 
 
+    // ==============================================
+    // RESET PREVIEW
+    // ==============================================
+
     function reset() {
 
         setRows([]);
@@ -925,10 +1295,17 @@ function ManualCopy({
         setError('');
 
         setProgress('');
+
+        setValidatingId(0);
+
+        setDialog('');
+
     }
 
 
     function changeYear(value, sourceSide) {
+
+        if (busy || requestLock.current) return;
 
         reset();
 
@@ -943,11 +1320,15 @@ function ManualCopy({
             setTy(value);
 
             setTs('');
+
         }
+
     }
 
 
-    function changeSem(value, sourceSide) {
+    function changeSemester(value, sourceSide) {
+
+        if (busy || requestLock.current) return;
 
         reset();
 
@@ -958,31 +1339,76 @@ function ManualCopy({
         } else {
 
             setTs(value);
+
         }
+
     }
 
 
-    // Generate or revalidate copy preview.
+    // ==============================================
+    // AUTOMATIC PREVIEW VALIDATION
+    // ==============================================
+    //
+    // This function is called when:
+    //
+    // 1. Preview Copy is clicked.
+    // 2. A destination category is changed.
+    // 3. Automatic mapping is selected.
+    // 4. A failed preview is retried.
+    //
+    // No manual recheck is required after
+    // selecting a destination category.
+    // ==============================================
 
-    async function preview() {
+    async function preview(
 
-        if (!valid || busy) return;
+        nextOverrides = overrides,
+
+        changedId = 0
+
+    ) {
+
+        if (
+
+            !valid
+
+            || busy
+
+            || requestLock.current
+
+        ) {
+
+            return;
+
+        }
+
+
+        requestLock.current = true;
 
         setBusy(true);
 
+        setDirty(true);
+
         setError('');
+
+        setValidatingId(changedId);
+
 
         try {
 
-            const mappings = Object.entries(overrides)
+            // Send every manually selected destination
+            // category, without restricting it to the
+            // original source category.
 
-                .filter(([, v]) => v > 0)
+            const mappings = Object.entries(nextOverrides)
 
-                .map(([id, v]) => ({
+                .filter(([, value]) => Number(value) > 0)
+
+                .map(([id, value]) => ({
 
                     sourceid: Number(id),
 
-                    targetcategory: v
+                    targetcategory: Number(value)
 
                 }));
 
@@ -992,94 +1418,333 @@ function ManualCopy({
                 'cataloguecopypreview',
 
                 {
+
                     ...params,
+
                     mappings
+
                 }
+
             );
 
 
-            setRows(response.rows);
+            // Preserve completed copy results when
+            // the same destination still exists.
 
-            setCategories(response.categories);
+            const completed = new Map(
 
+                rows.filter(
 
-            setSelected(
+                    row => row.status === 'copied'
 
-                new Set(
+                ).map(
 
-                    response.rows.filter(r =>
+                    row => [
 
-                        r.status === 'ready'
+                        Number(row.sourceid),
 
-                        && (
-                            !previewed
-                            || selected.has(r.sourceid)
-                        )
+                        row
 
-                    ).map(r => r.sourceid)
+                    ]
 
                 )
+
             );
+
+
+            const updatedRows = response.rows.map(row => {
+
+                const previous = completed.get(
+
+                    Number(row.sourceid)
+
+                );
+
+
+                if (
+
+                    previous
+
+                    && row.status === 'existing'
+
+                    && Number(previous.targetid)
+
+                        === Number(row.targetid)
+
+                    && Number(previous.targetcategory)
+
+                        === Number(row.targetcategory)
+
+                ) {
+
+                    return previous;
+
+                }
+
+
+                return row;
+
+            });
+
+
+            // All destination categories are retained.
+            // Do not filter them by the source school,
+            // department, programme or semester number.
+
+            setCategories(response.categories || []);
+
+            setRows(updatedRows);
+
+
+            // Retain manual overrides only.
+
+            setOverrides(
+
+                Object.fromEntries(
+
+                    Object.entries(nextOverrides)
+
+                        .filter(
+
+                            ([, value]) => Number(value) > 0
+
+                        )
+
+                )
+
+            );
+
+
+            // Preserve existing valid selections.
+            //
+            // Newly validated courses become selectable.
+            // They are not automatically selected when
+            // their destination changes.
+
+            setSelected(old => new Set(
+
+                updatedRows
+
+                    .filter(row =>
+
+                        row.status === 'ready'
+
+                        && (
+
+                            !previewed
+
+                            || (
+
+                                old.has(Number(row.sourceid))
+
+                                && Number(row.sourceid)
+
+                                    !== changedId
+
+                            )
+
+                        )
+
+                    )
+
+                    .map(row => Number(row.sourceid))
+
+            ));
+
 
             setPreviewed(true);
 
             setDirty(false);
 
+
         } catch (e) {
 
-            setError(e.message);
+            setError(
+
+                e.message || 'Unable to validate the destination category.'
+
+            );
 
             setDirty(true);
 
+
         } finally {
 
+            setValidatingId(0);
+
             setBusy(false);
+
+            requestLock.current = false;
+
         }
+
     }
 
 
-    const chosen = rows.filter(r =>
+    // ==============================================
+    // AUTOMATIC DESTINATION CATEGORY MAPPING
+    // ==============================================
 
-        r.status === 'ready'
+    async function changeMapping(id, value) {
 
-        && selected.has(r.sourceid)
+        if (
 
-    );
+            busy
+
+            || requestLock.current
+
+            || !valid
+
+        ) {
+
+            return;
+
+        }
 
 
-    function toggle(id, on) {
+        const nextOverrides = {
+
+            ...overrides,
+
+            [id]: Number(value)
+
+        };
+
+
+        // Update the selected category immediately.
+
+        setOverrides(nextOverrides);
+
+        setDirty(true);
+
+
+        // The changed course must be reviewed before
+        // copying it to its newly selected destination.
 
         setSelected(old => {
 
             const next = new Set(old);
 
-            if (on) {
+            next.delete(Number(id));
 
-                next.add(id);
+            return next;
+
+        });
+
+
+        // Automatically validate the new mapping.
+        // The checkbox becomes available when the
+        // server returns Ready to copy.
+
+        await preview(
+
+            nextOverrides,
+
+            Number(id)
+
+        );
+
+    }
+
+
+    // ==============================================
+    // COURSE SELECTION
+    // ==============================================
+
+    const chosen = rows.filter(row =>
+
+        row.status === 'ready'
+
+        && selected.has(Number(row.sourceid))
+
+    );
+
+
+    function toggle(id, checked) {
+
+        if (
+
+            busy
+
+            || dirty
+
+            || requestLock.current
+
+        ) {
+
+            return;
+
+        }
+
+
+        const row = rows.find(
+
+            item =>
+
+                Number(item.sourceid) === Number(id)
+
+        );
+
+
+        if (!row || row.status !== 'ready') {
+
+            return;
+
+        }
+
+
+        setSelected(old => {
+
+            const next = new Set(old);
+
+            if (checked) {
+
+                next.add(Number(id));
 
             } else {
 
-                next.delete(id);
+                next.delete(Number(id));
+
             }
 
             return next;
 
         });
+
     }
 
 
-    // Copy selected entries in batches of 50.
+    // ==============================================
+    // COPY SELECTED COURSES
+    // ==============================================
+    //
+    // Process courses in batches of 50.
+    // Each batch is independently validated
+    // by the backend.
+    // ==============================================
 
     async function copy() {
 
         if (
+
             busy
+
             || dirty
+
             || !valid
+
             || !chosen.length
+
+            || requestLock.current
+
         ) {
+
             return;
+
         }
+
+
+        requestLock.current = true;
 
         setBusy(true);
 
@@ -1087,25 +1752,36 @@ function ManualCopy({
 
         let done = 0;
 
+
         try {
 
             for (
+
                 let i = 0;
+
                 i < chosen.length;
+
                 i += 50
+
             ) {
 
                 const batch = chosen
 
                     .slice(i, i + 50)
 
-                    .map(r => ({
+                    .map(row => ({
 
-                        sourceid: r.sourceid,
+                        sourceid:
 
-                        targetcategory: r.targetcategory,
+                            Number(row.sourceid),
 
-                        fingerprint: r.fingerprint
+                        targetcategory:
+
+                            Number(row.targetcategory),
+
+                        fingerprint:
+
+                            row.fingerprint
 
                     }));
 
@@ -1122,17 +1798,24 @@ function ManualCopy({
                     'cataloguecopy',
 
                     {
+
                         ...params,
+
                         rows: batch
+
                     }
+
                 );
 
 
                 const results = new Map(
 
-                    response.rows.map(r => [
-                        r.sourceid,
-                        r
+                    response.rows.map(row => [
+
+                        Number(row.sourceid),
+
+                        row
+
                     ])
 
                 );
@@ -1140,34 +1823,39 @@ function ManualCopy({
 
                 setRows(old => old.map(
 
-                    r => results.get(r.sourceid) || r
+                    row =>
+
+                        results.get(Number(row.sourceid))
+
+                        || row
 
                 ));
 
 
-                setSelected(old =>
+                setSelected(old => new Set(
 
-                    new Set(
+                    [...old].filter(
 
-                        [...old].filter(
-                            id => !results.has(id)
-                        )
+                        id => !results.has(Number(id))
 
                     )
 
-                );
+                ));
+
 
                 done += batch.length;
+
             }
 
 
             setDialog('complete');
 
+
         } catch (e) {
 
             setError(
 
-                `${e.message} Earlier successful batches are retained. Download the report and preview again before retrying.`
+                `${e.message} Earlier successful batches are retained. Preview again before retrying.`
 
             );
 
@@ -1175,14 +1863,23 @@ function ManualCopy({
 
             setDialog('');
 
+
         } finally {
 
             setBusy(false);
 
             setProgress('');
+
+            requestLock.current = false;
+
         }
+
     }
 
+
+    // ==============================================
+    // MANUAL TABLE PROPERTIES
+    // ==============================================
 
     const manual = {
 
@@ -1194,35 +1891,48 @@ function ManualCopy({
 
         dirty,
 
+        validatingId,
+
         toggle,
 
-        clear: () => setSelected(new Set()),
+        map: changeMapping,
 
-        selectMatching: list =>
+
+        clear: () => {
+
+            setSelected(new Set());
+
+        },
+
+
+        selectMatching: list => {
+
+            if (busy || dirty || requestLock.current) {
+
+                return;
+
+            }
 
             setSelected(old => new Set([
 
                 ...old,
 
-                ...list.filter(
+                ...list
 
-                    r => r.status === 'ready'
+                    .filter(row => row.status === 'ready')
 
-                ).map(r => r.sourceid)
+                    .map(row => Number(row.sourceid))
 
-            ])),
+            ]));
 
-        map: (id, v) => {
-
-            setOverrides(old => ({
-                ...old,
-                [id]: v
-            }));
-
-            setDirty(true);
         }
+
     };
 
+
+    // ==============================================
+    // MANUAL COPY INTERFACE
+    // ==============================================
 
     return (
 
@@ -1240,7 +1950,11 @@ function ManualCopy({
 
                     <div>
 
-                        <h2>Manual Course Copy</h2>
+                        <h2>
+
+                            Manual Course Copy
+
+                        </h2>
 
                         <p>
 
@@ -1253,6 +1967,7 @@ function ManualCopy({
                     </div>
 
                 </div>
+
 
                 <div className="lfm-copy-scopes">
 
@@ -1268,11 +1983,20 @@ function ManualCopy({
 
                         busy={busy}
 
-                        onYear={v => changeYear(v, true)}
+                        onYear={value =>
 
-                        onSemester={v => changeSem(v, true)}
+                            changeYear(value, true)
+
+                        }
+
+                        onSemester={value =>
+
+                            changeSemester(value, true)
+
+                        }
 
                     />
+
 
                     <Scope
 
@@ -1286,22 +2010,62 @@ function ManualCopy({
 
                         busy={busy}
 
-                        onYear={v => changeYear(v, false)}
+                        onYear={value =>
 
-                        onSemester={v => changeSem(v, false)}
+                            changeYear(value, false)
+
+                        }
+
+                        onSemester={value =>
+
+                            changeSemester(value, false)
+
+                        }
 
                     />
 
                 </div>
 
+
                 <p className="small text-muted mt-3">
 
                     Names, overviews and PNG images are copied.
-                    Existing entries are skipped. No actual courses,
-                    enrolments, instructors or grades are copied.
-                    Only existing destination categories can be used.
+
+                    Existing catalogue entries are skipped.
+
+                    Actual courses, instructors, enrolments,
+
+                    activities and grades are not copied.
 
                 </p>
+
+
+                <div className="alert alert-info">
+
+                    <strong>
+
+                        Flexible Category Mapping
+
+                    </strong>
+
+                    <p className="mb-0 mt-1">
+
+                        You may select any existing destination
+
+                        category within the selected semester,
+
+                        including a different school, department,
+
+                        programme or semester category.
+
+                        The mapping is validated automatically
+
+                        when you change it.
+
+                    </p>
+
+                </div>
+
 
                 {ss && ss === ts && (
 
@@ -1313,15 +2077,23 @@ function ManualCopy({
 
                 )}
 
+
                 {error && (
 
-                    <div className="alert alert-danger" role="alert">
+                    <div
+
+                        className="alert alert-danger"
+
+                        role="alert"
+
+                    >
 
                         {error}
 
                     </div>
 
                 )}
+
 
                 <button
 
@@ -1331,7 +2103,7 @@ function ManualCopy({
 
                     disabled={!valid || busy}
 
-                    onClick={preview}
+                    onClick={() => preview()}
 
                 >
 
@@ -1343,7 +2115,7 @@ function ManualCopy({
 
                         : previewed
 
-                            ? 'Recheck Mappings / Preview Again'
+                            ? 'Refresh Preview'
 
                             : 'Preview Copy'
 
@@ -1354,6 +2126,10 @@ function ManualCopy({
             </section>
 
 
+            {/* ======================================
+                PREVIEW AND COPY RESULTS
+            ====================================== */}
+
             {previewed && (
 
                 <>
@@ -1361,23 +2137,34 @@ function ManualCopy({
                     <div className="lfm-rollover-metrics">
 
                         {[
-                            'ready',
-                            'copied',
-                            'existing',
-                            'blocked'
-                        ].map(k => (
 
-                            <div key={k}>
+                            'ready',
+
+                            'copied',
+
+                            'existing',
+
+                            'blocked'
+
+                        ].map(status => (
+
+                            <div key={status}>
 
                                 <strong>
 
                                     {rows.filter(
-                                        r => r.status === k
+
+                                        row => row.status === status
+
                                     ).length}
 
                                 </strong>
 
-                                <span>{labels[k]}</span>
+                                <span>
+
+                                    {labels[status]}
+
+                                </span>
 
                             </div>
 
@@ -1385,17 +2172,50 @@ function ManualCopy({
 
                     </div>
 
-                    {dirty && (
 
-                        <div className="alert alert-warning">
+                    {validatingId > 0 && (
 
-                            Mappings or source data changed.
-                            Recheck the preview before selecting
-                            or copying more courses.
+                        <div
+
+                            className="alert alert-info"
+
+                            role="status"
+
+                        >
+
+                            <span
+
+                                className="spinner-border spinner-border-sm me-2"
+
+                                aria-hidden="true"
+
+                            />
+
+                            Validating the selected destination
+
+                            category. Course selection will become
+
+                            available after successful validation.
 
                         </div>
 
                     )}
+
+
+                    {dirty && !busy && (
+
+                        <div className="alert alert-warning">
+
+                            The preview could not be validated.
+
+                            Click Refresh Preview to retry before
+
+                            copying selected courses.
+
+                        </div>
+
+                    )}
+
 
                     <Report
 
@@ -1410,6 +2230,7 @@ function ManualCopy({
                         manual={manual}
 
                     />
+
 
                     <div className="lfm-copy-actions">
 
@@ -1441,6 +2262,7 @@ function ManualCopy({
 
                         </button>
 
+
                         <button
 
                             type="button"
@@ -1451,7 +2273,15 @@ function ManualCopy({
 
                             onClick={() => navigate(
 
-                                cataloguePath(ty, ts, false)
+                                cataloguePath(
+
+                                    ty,
+
+                                    ts,
+
+                                    false
+
+                                )
 
                             )}
 
@@ -1468,15 +2298,21 @@ function ManualCopy({
             )}
 
 
+            {/* ======================================
+                COPY CONFIRMATION DIALOG
+            ====================================== */}
+
             {dialog && (
 
                 <ActionDialog
 
-                    title={dialog === 'confirm'
+                    title={
 
-                        ? 'Confirm Course Copy'
+                        dialog === 'confirm'
 
-                        : 'Course Copy Completed'
+                            ? 'Confirm Course Copy'
+
+                            : 'Course Copy Completed'
 
                     }
 
@@ -1486,11 +2322,13 @@ function ManualCopy({
 
                     onClose={() => setDialog('')}
 
-                    onConfirm={dialog === 'confirm'
+                    onConfirm={
 
-                        ? copy
+                        dialog === 'confirm'
 
-                        : undefined
+                            ? copy
+
+                            : undefined
 
                     }
 
@@ -1500,26 +2338,59 @@ function ManualCopy({
 
                     {dialog === 'confirm' ? (
 
-                        <p>
+                        <>
 
-                            Copy {chosen.length} selected catalogue
-                            entries to {target}?
+                            <p>
 
-                            Duplicate destination entries will remain
-                            unchanged. No actual course or instructor
-                            relationship will be created.
+                                Copy {chosen.length} selected
 
-                        </p>
+                                catalogue entries to
+
+                                {' '}<strong>{target}</strong>?
+
+                            </p>
+
+                            <p className="mb-0">
+
+                                Each course will be copied to its
+
+                                selected destination category.
+
+                                Existing entries will remain
+
+                                unchanged. No actual course or
+
+                                instructor relationship will
+
+                                be created.
+
+                            </p>
+
+                        </>
 
                     ) : (
 
-                        <p>
+                        <>
 
-                            Review the copy results and download
-                            the report. The original courses and
-                            current academic settings remain unchanged.
+                            <p>
 
-                        </p>
+                                The selected courses have been processed.
+
+                                Review the copy report for the results.
+
+                            </p>
+
+                            <p className="mb-0">
+
+                                Original courses, instructor assignments
+
+                                and current academic settings remain
+
+                                unchanged.
+
+                            </p>
+
+                        </>
 
                     )}
 
@@ -1530,11 +2401,18 @@ function ManualCopy({
         </>
 
     );
+
 }
 
 
 // ==================================================
-// EXISTING AUTOMATIC ACADEMIC YEAR ROLLOVER
+// AUTOMATIC ACADEMIC YEAR ROLLOVER
+// ==================================================
+//
+// Existing rollover behaviour remains unchanged.
+//
+// This mode monitors academic-year activation,
+// rollover history and pending copy operations.
 // ==================================================
 
 function Rollover({
@@ -1560,15 +2438,21 @@ function Rollover({
 
     const latest = data.runs?.[0];
 
+
     const current = data.years.find(
 
-        y => number(y.id) === number(data.currentyearid)
+        year =>
+
+            number(year.id)
+
+            === number(data.currentyearid)
 
     );
 
+
     const viewed = data.runs?.find(
 
-        r => key(r.id) === runid
+        run => key(run.id) === runid
 
     ) || latest;
 
@@ -1581,11 +2465,22 @@ function Rollover({
 
         setError('');
 
+
         try {
 
-            setData(await api(action, params));
+            const response = await api(
+
+                action,
+
+                params
+
+            );
+
+
+            setData(response);
 
             setRunid('');
+
 
             setDialog(
 
@@ -1597,6 +2492,7 @@ function Rollover({
 
             );
 
+
         } catch (e) {
 
             setError(e.message);
@@ -1604,18 +2500,26 @@ function Rollover({
             if (action === 'rolloverstatus') {
 
                 setDialog('error');
+
             }
+
 
         } finally {
 
             setBusy(false);
+
         }
+
     }
 
 
     return (
 
         <>
+
+            {/* ======================================
+                CURRENT ACADEMIC YEAR
+            ====================================== */}
 
             <section className="lfm-assignment-panel">
 
@@ -1629,12 +2533,19 @@ function Rollover({
 
                     <div>
 
-                        <h2>Current Academic Year</h2>
+                        <h2>
+
+                            Current Academic Year
+
+                        </h2>
 
                         <p>
 
                             {current?.name
-                                || 'No valid current academic year configured'}
+
+                                || 'No valid current academic year configured'
+
+                            }
 
                         </p>
 
@@ -1642,23 +2553,35 @@ function Rollover({
 
                 </div>
 
+
                 <div className="lfm-rollover-years">
 
                     {data.years
 
                         .slice()
 
-                        .sort((a, b) => a.startyear - b.startyear)
+                        .sort(
 
-                        .map(y => (
+                            (a, b) =>
 
-                            <div key={y.id}>
+                                a.startyear - b.startyear
 
-                                <strong>{y.name}</strong>
+                        )
+
+                        .map(year => (
+
+                            <div key={year.id}>
+
+                                <strong>
+
+                                    {year.name}
+
+                                </strong>
+
 
                                 <span className={
 
-                                    y.status === 'current'
+                                    year.status === 'current'
 
                                         ? 'text-success'
 
@@ -1666,11 +2589,17 @@ function Rollover({
 
                                 }>
 
-                                    {y.status === 'locked' && (
+                                    {year.status === 'locked' && (
+
                                         <Lock size={14} />
+
                                     )}
 
-                                    {labels[y.status] || y.status}
+                                    {labels[year.status]
+
+                                        || year.status
+
+                                    }
 
                                 </span>
 
@@ -1682,38 +2611,65 @@ function Rollover({
 
                 </div>
 
+
                 <p className="small text-muted mt-3 mb-0">
 
-                    Only the current year permits assignments
-                    and unassignments. Previous catalogues are
-                    read-only; upcoming catalogues can be prepared.
+                    Only the current academic year permits
+
+                    instructor assignment and unassignment.
+
+                    Previous academic years remain read-only.
+
+                    Upcoming course catalogues may be
+
+                    prepared in advance.
 
                 </p>
+
 
                 <p className="small text-muted mt-2 mb-0">
 
-                    Select the current academic year in Site
-                    administration → Plugins → Local plugins →
-                    Faculty &amp; Course Assignment settings.
+                    Select the current academic year from
 
-                    Saving a new year queues automatic rollover.
-                    Use this tab to monitor and retry it.
+                    Site administration → Plugins →
+
+                    Local plugins → Faculty &amp; Course
+
+                    Assignment settings.
+
+                    Saving a new academic year automatically
+
+                    queues rollover.
 
                 </p>
 
-                {latest && latest.status !== 'complete' && (
 
-                    <p className="small text-warning mt-2 mb-0">
+                {latest
 
-                        Finish the current rollover before
-                        activating another academic year.
+                    && latest.status !== 'complete'
 
-                    </p>
+                    && (
 
-                )}
+                        <p className="small text-warning mt-2 mb-0">
+
+                            Finish the current academic year
+
+                            rollover before activating another
+
+                            academic year.
+
+                        </p>
+
+                    )
+
+                }
 
             </section>
 
+
+            {/* ======================================
+                EXISTING ROLLOVER HISTORY
+            ====================================== */}
 
             <section className="lfm-assignment-panel">
 
@@ -1721,16 +2677,24 @@ function Rollover({
 
                     <div>
 
-                        <h2>Academic Year Rollover History</h2>
+                        <h2>
+
+                            Academic Year Rollover History
+
+                        </h2>
 
                         <p>
 
-                            Recorded outcomes prevent duplicate
-                            copies on retry.
+                            Recorded outcomes are retained so
+
+                            retries do not duplicate copied
+
+                            catalogue courses.
 
                         </p>
 
                     </div>
+
 
                     <button
 
@@ -1740,7 +2704,11 @@ function Rollover({
 
                         disabled={busy}
 
-                        onClick={() => request('rolloverstatus')}
+                        onClick={() =>
+
+                            request('rolloverstatus')
+
+                        }
 
                     >
 
@@ -1775,17 +2743,25 @@ function Rollover({
 
                                 value={key(viewed.id)}
 
-                                onChange={e =>
-                                    setRunid(e.target.value)
+                                onChange={event =>
+
+                                    setRunid(event.target.value)
+
                                 }
 
                             >
 
-                                {data.runs.map(r => (
+                                {data.runs.map(run => (
 
-                                    <option key={r.id} value={r.id}>
+                                    <option
 
-                                        {r.targetname}
+                                        key={run.id}
+
+                                        value={run.id}
+
+                                    >
+
+                                        {run.targetname}
 
                                     </option>
 
@@ -1795,24 +2771,34 @@ function Rollover({
 
                         </div>
 
+
                         <div className="lfm-rollover-metrics mt-3">
 
                             {[
-                                'copied',
-                                'existing',
-                                'pending',
-                                'blocked'
-                            ].map(k => (
 
-                                <div key={k}>
+                                'copied',
+
+                                'existing',
+
+                                'pending',
+
+                                'blocked'
+
+                            ].map(status => (
+
+                                <div key={status}>
 
                                     <strong>
 
-                                        {viewed.counts[k] || 0}
+                                        {viewed.counts?.[status] || 0}
 
                                     </strong>
 
-                                    <span>{labels[k]}</span>
+                                    <span>
+
+                                        {labels[status]}
+
+                                    </span>
 
                                 </div>
 
@@ -1820,9 +2806,14 @@ function Rollover({
 
                         </div>
 
+
                         <p className="small text-muted mt-3">
 
-                            {labels[viewed.status]}
+                            {labels[viewed.status]
+
+                                || viewed.status
+
+                            }
 
                             {' · Started '}
 
@@ -1834,8 +2825,11 @@ function Rollover({
 
                         </p>
 
+
                         {data.canactivate
-                            && viewed.id === latest.id
+
+                            && viewed.id === latest?.id
+
                             && (
 
                                 <div className="lfm-page-actions">
@@ -1867,6 +2861,7 @@ function Rollover({
                                         </button>
 
                                     )}
+
 
                                     {number(viewed.sourceyear) > 0
 
@@ -1923,13 +2918,17 @@ function Rollover({
             </section>
 
 
+            {/* ======================================
+                ROLLOVER COPY REPORT
+            ====================================== */}
+
             {viewed && (
 
                 <Report
 
                     key={`run-${viewed.id}`}
 
-                    rows={viewed.rows}
+                    rows={viewed.rows || []}
 
                     source={viewed.sourcename}
 
@@ -1941,6 +2940,10 @@ function Rollover({
 
             )}
 
+
+            {/* ======================================
+                ROLLOVER ACTION DIALOG
+            ====================================== */}
 
             {dialog && (
 
@@ -1980,13 +2983,21 @@ function Rollover({
 
                                 'rolloverretry',
 
-                                { runid: number(viewed.id) }
+                                {
+
+                                    runid: number(viewed.id)
+
+                                }
 
                             )
 
                             : dialog === 'process'
 
-                                ? () => request('rolloverprocess')
+                                ? () => request(
+
+                                    'rolloverprocess'
+
+                                )
 
                                 : undefined
 
@@ -2013,8 +3024,12 @@ function Rollover({
                         <p>
 
                             Retry unresolved records and check
+
                             for newly registered source courses.
-                            Existing destinations will not be overwritten.
+
+                            Existing destination entries will
+
+                            not be overwritten.
 
                         </p>
 
@@ -2022,8 +3037,9 @@ function Rollover({
 
                         <p>
 
-                            Process up to 50 queued catalogue
-                            entries now?
+                            Process the next batch of queued
+
+                            course catalogue entries now?
 
                         </p>
 
@@ -2031,8 +3047,11 @@ function Rollover({
 
                         <p>
 
-                            The next batch has been processed.
-                            Review the copy report for remaining items.
+                            The rollover has been updated.
+
+                            Review the copy report for remaining
+
+                            records.
 
                         </p>
 
@@ -2045,11 +3064,12 @@ function Rollover({
         </>
 
     );
+
 }
 
 
 // ==================================================
-// COMBINED COURSE COPY & ROLLOVER PAGE
+// COMBINED COURSE COPY AND ROLLOVER PAGE
 // ==================================================
 
 export default function AcademicRollover({
@@ -2088,6 +3108,10 @@ export default function AcademicRollover({
     );
 
 
+    // ==============================================
+    // LOAD ACADEMIC CONFIGURATION
+    // ==============================================
+
     useEffect(() => {
 
         let active = true;
@@ -2096,25 +3120,39 @@ export default function AcademicRollover({
 
         setError('');
 
+
         api('rolloverstatus')
 
-            .then(d => {
+            .then(response => {
 
-                if (active) setData(d);
+                if (active) {
+
+                    setData(response);
+
+                }
 
             })
 
             .catch(e => {
 
-                if (active) setError(e.message);
+                if (active) {
+
+                    setError(e.message);
+
+                }
 
             })
 
             .finally(() => {
 
-                if (active) setLoading(false);
+                if (active) {
+
+                    setLoading(false);
+
+                }
 
             });
+
 
         return () => {
 
@@ -2124,6 +3162,10 @@ export default function AcademicRollover({
 
     }, [api, reload]);
 
+
+    // ==============================================
+    // COMBINED PAGE INTERFACE
+    // ==============================================
 
     return (
 
@@ -2137,14 +3179,21 @@ export default function AcademicRollover({
 
             />
 
+
             <header className="lfm-page-header">
 
-                <h1>{TITLE}</h1>
+                <h1>
+
+                    {TITLE}
+
+                </h1>
 
                 <p>
 
                     Copy catalogue courses between academic
+
                     scopes and monitor automatic academic-year
+
                     rollover.
 
                 </p>
@@ -2153,6 +3202,10 @@ export default function AcademicRollover({
 
 
             <div className="lfm-catalogue-page">
+
+                {/* ==================================
+                    COMBINED FEATURE MODES
+                ================================== */}
 
                 <div
 
@@ -2190,6 +3243,7 @@ export default function AcademicRollover({
 
                     </button>
 
+
                     <button
 
                         type="button"
@@ -2219,9 +3273,27 @@ export default function AcademicRollover({
                 </div>
 
 
+                {/* ==================================
+                    LOADING AND ERROR STATES
+                ================================== */}
+
                 {loading && (
 
-                    <div className="lfm-loading" role="status">
+                    <div
+
+                        className="lfm-loading"
+
+                        role="status"
+
+                    >
+
+                        <span
+
+                            className="spinner-border spinner-border-sm"
+
+                            aria-hidden="true"
+
+                        />
 
                         Loading academic information...
 
@@ -2232,7 +3304,13 @@ export default function AcademicRollover({
 
                 {error && (
 
-                    <div className="alert alert-danger" role="alert">
+                    <div
+
+                        className="alert alert-danger"
+
+                        role="alert"
+
+                    >
 
                         {error}
 
@@ -2244,7 +3322,13 @@ export default function AcademicRollover({
 
                             className="btn btn-outline-secondary"
 
-                            onClick={() => setReload(v => v + 1)}
+                            disabled={busy || loading}
+
+                            onClick={() =>
+
+                                setReload(value => value + 1)
+
+                            }
 
                         >
 
@@ -2257,7 +3341,15 @@ export default function AcademicRollover({
                 )}
 
 
-                {!loading && data && (
+                {/* ==================================
+                    MANUAL COPY MODE
+
+                    Keep the component mounted when
+                    switching modes to preserve
+                    selected courses and mappings.
+                ================================== */}
+
+                {!loading && !error && data && (
 
                     <>
 
@@ -2287,6 +3379,10 @@ export default function AcademicRollover({
 
                         </div>
 
+
+                        {/* ==========================
+                            AUTOMATIC ROLLOVER MODE
+                        ========================== */}
 
                         <div
 
@@ -2342,4 +3438,5 @@ export default function AcademicRollover({
         </>
 
     );
+
 }

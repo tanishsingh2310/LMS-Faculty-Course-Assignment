@@ -232,7 +232,7 @@ function CatalogueNode({
 
 }) {
 
-    const [expanded, setExpanded] = useState(true);
+    const [expanded, setExpanded] = useState(false);
 
     const count = countCatalogueCourses([node]);
 
